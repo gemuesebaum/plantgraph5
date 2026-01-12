@@ -1,5 +1,4 @@
 from pathlib import Path
-import urllib.request
 
 NCBI_TAXONOMY_URL = "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip"
 
@@ -7,20 +6,29 @@ ETHNOBOT_V1_URL = "https://owncloud.scai.fraunhofer.de/s/WPSBKHrMr9DxR82/downloa
 
 REACTOME_DB_URL = "https://download.reactome.org/95/databases/gk_current.sql.gz"
 
+GO_BASIC_URL = "http://purl.obolibrary.org/obo/go/go-basic.obo"
+
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 PATH_DATA_FOLDER: Path = PATH_PROJECT_ROOT / "data"
 
+
+PATH_GO_BASIC_FILE = PATH_DATA_FOLDER / "go-basic.obo"
+
+PATH_REACTOME_ZIP = PATH_DATA_FOLDER / "gk_current.sql"
+PATH_REACTOME_RAW_DATA = PATH_DATA_FOLDER / "gk_current.sql"
+
 PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
 PATH_ETHNOBOT_V1_DB = PATH_DB_FOLDER / "ethnobot_v1.db"
+PATH_REACTOME_DB = PATH_DB_FOLDER / "reactome.db"
     
 PATH_TURTLES_FOLDER = PATH_PROJECT_ROOT / "turtles"
 
 PATH_NCBI_TAXONOMY_ZIP: Path = PATH_DATA_FOLDER / "taxdmp.zip"
 
 
-
-
+AUTH_NEO4J = ("neo4j","neo4j_password")
+URI_NEO4J = "bolt://localhost:7687"
 
 
 # I thought we could make a section or maybe a dedicated .py file 
@@ -31,3 +39,5 @@ if not PATH_DATA_FOLDER.exists():
     PATH_DATA_FOLDER.mkdir(parents=True, exist_ok=True)
 if not PATH_TURTLES_FOLDER.exists():
     PATH_TURTLES_FOLDER.mkdir(parents=True, exist_ok=True)
+if not PATH_DB_FOLDER.exists():
+    PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)

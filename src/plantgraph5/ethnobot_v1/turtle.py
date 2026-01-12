@@ -1,5 +1,8 @@
 from plantgraph5.ethnobot_v1.models import TraditionalUsage, UsageType, Species, EBIndex ,plant_specimen_traditional_usage_association, PlantSpecimen
-               
+import plantgraph5.constants as c
+import plantgraph5.namespaces as namespaces
+
+
 from rdflib import RDF, XSD, Literal, URIRef, Graph
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import sessionmaker
@@ -7,9 +10,6 @@ from sqlalchemy.orm import sessionmaker
 from pandas import DataFrame, Series
 from tqdm import tqdm
 import pandas as pd
-import mapadaar.constants as c
-
-import mapadaar.namespaces as namespaces
 from pathlib import Path
 import urllib.request
 import zipfile
