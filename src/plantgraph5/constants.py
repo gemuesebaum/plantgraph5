@@ -6,7 +6,7 @@ ETHNOBOT_V1_URL = "https://owncloud.scai.fraunhofer.de/s/WPSBKHrMr9DxR82/downloa
 
 REACTOME_DB_URL = "https://download.reactome.org/95/databases/gk_current.sql.gz"
 
-GO_BASIC_URL = "http://purl.obolibrary.org/obo/go/go-basic.obo"
+GO_BASIC_URL = "http://purl.obolibrary.org/obo/go/go.obo"
 
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
