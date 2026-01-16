@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "biopython",
-    "eralchemy",
+    "sqlalchemy",
     "graphviz",
     "neo4j",
     "pandas",
@@ -16,7 +16,8 @@ dependencies = [
     "tqdm",
     "en-core-web-md==3.8.0",
     "ipykernel>=7.1.0",
-    "podman-compose"
+    "podman-compose",
+    "pronto>=2.7.2",
 ]
 
 
