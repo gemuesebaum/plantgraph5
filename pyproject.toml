@@ -18,6 +18,8 @@ dependencies = [
     "ipykernel>=7.1.0",
     "podman-compose",
     "pronto>=2.7.2",
+    "rdkit>=2025.9.3",
+    "chemfp>=1.6.1",
 ]
 
 
