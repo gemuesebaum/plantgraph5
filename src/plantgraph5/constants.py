@@ -8,6 +8,7 @@ REACTOME_DB_URL = "https://download.reactome.org/95/databases/gk_current.sql.gz"
 
 GO_URL = "http://purl.obolibrary.org/obo/go/go.obo"
 
+DEFAULT_CON_STRING = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 PATH_DATA_FOLDER: Path = PATH_PROJECT_ROOT / "data"
