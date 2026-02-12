@@ -10,6 +10,8 @@ from rdflib_neo4j import HANDLE_VOCAB_URI_STRATEGY, Neo4jStore, Neo4jStoreConfig
 from pathlib import Path
 import plantgraph5.constants as c
 
+import subprocess
+
 @dataclass
 class Dataset:
     URL_SCHEMA = "https://owncloud.scai.fraunhofer.de/s/{}/download"
@@ -48,7 +50,11 @@ class Neo4jImporter:
         self.driver = GraphDatabase.driver(
             self.neo4j_uri, auth=(self.neo4j_user, self.neo4j_pwd)
         )
-
+        
+        
+        
+    # Old function of Christian with which he imported the files before
+    # we switched to the biokb library import  
     def import_turtle_zip(self, path_ttl_file: str, delete_lablel: str):
         """Import turtle files from a zip file into Neo4J.
         Args:
@@ -63,7 +69,25 @@ class Neo4jImporter:
                     with z.open(turtle_file_name) as file_io:
                         self._neo4j_db.parse(file_io, format="ttl")
                         
+    
+    # Old function of Christian with which he imported the files before
+    # we switched to the biokb library import          
+    def import_turtle_zip(self, path_zip_file: str, delete_lablel: str):
+        """Import turtle files from a zip file into Neo4J.
+        Args:
+            path_ttl_file (str): Path to the zip file containing turtle files.
+        """
+        self._delete_nodes_with_label(delete_lablel)
+        with zipfile.ZipFile(path_zip_file, "r") as z:
+            turtle_file_names = [x for x in z.namelist() if x.endswith(".ttl")]
+            with tqdm(turtle_file_names) as pbar:
+                for turtle_file_name in pbar:
+                    pbar.set_description(f"Processing {turtle_file_name}")
+                    with z.open(turtle_file_name) as file_io:
+                        self._neo4j_db.parse(file_io, format="ttl")
                         
+                        
+    # Function to import a single turtle file to neo4j 
     def import_turtle_file(self, path_ttl_file: str|Path, delete_label: str):
         self._delete_nodes_with_label(delete_label)
         with open(path_ttl_file, "r") as file:
@@ -72,6 +96,7 @@ class Neo4jImporter:
             graph.parse(file, format="ttl")
             graph.commit()
             
+    
 
     @property
     def _neo4j_db(self) -> Graph:
@@ -111,3 +136,7 @@ class Neo4jImporter:
                 }} IN TRANSACTIONS OF 1000 ROWS;"""
             cypher = cast(LiteralString, cypher)
             session.run(cypher)
+            
+            
+            
+            
