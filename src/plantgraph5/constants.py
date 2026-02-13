@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 
 NCBI_TAXONOMY_URL = "https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdmp.zip"
 
@@ -56,6 +57,7 @@ AUTH_NEO4J = ("neo4j","neo4j_password")
 URI_NEO4J = "bolt://localhost:7687"
 
 
+MYSQL_CONN_DB = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
 
 
 #! Remove if chembl not included in final Knowledge graph
