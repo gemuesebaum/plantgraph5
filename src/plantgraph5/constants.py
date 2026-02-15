@@ -43,12 +43,12 @@ PATH_GO_FILE = PATH_DATA_FOLDER / "go.obo"
 PATH_COCONUT_CSV_ZIP =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
-PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
+#PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
 #PATH_ETHNOBOT_V2_DB = PATH_DB_FOLDER / "ethnobot_v2.db"
 
 
-PATH_ETHNOBOT_ZIP = PATH_DB_FOLDER / "prog_lab2.zip"
-PATH_ETHNOBOT_DB = PATH_DB_FOLDER / "prog_lab2.db"
+PATH_ETHNOBOT_ZIP = PATH_DATA_FOLDER / "prog_lab2.zip"
+PATH_ETHNOBOT_DB = PATH_DATA_FOLDER / "prog_lab2.db"
 
     
 PATH_TURTLES_FOLDER = PATH_PROJECT_ROOT / "turtles"
@@ -103,5 +103,5 @@ if not PATH_DATA_FOLDER.exists():
     PATH_DATA_FOLDER.mkdir(parents=True, exist_ok=True)
 if not PATH_TURTLES_FOLDER.exists():
     PATH_TURTLES_FOLDER.mkdir(parents=True, exist_ok=True)
-if not PATH_DB_FOLDER.exists():
-    PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
+#if not PATH_DB_FOLDER.exists():
+ #   PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)

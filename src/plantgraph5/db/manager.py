@@ -5,18 +5,18 @@ from typing import Generator, Optional
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from plantgraph5.constants import PATH_PROJECT_ROOT, MYSQL_CONN_STR
+from plantgraph5.constants import PATH_DATA_FOLDER, MYSQL_CONN_STR
 
 
 # Mapping from logical DB names to their canonical local paths. Used by importer and other manager code.
 # Note: these are all SQLite files, which are then staged to MySQL with raw_{source}__{table} names.
 DB_REGISTRY = {
-    "ethnobot": PATH_PROJECT_ROOT / "db" / "ethnobot.db",
-    "brenda": PATH_PROJECT_ROOT / "db" / "brenda.db",
-    "chebi": PATH_PROJECT_ROOT / "db" / "chebi.db",
-    "wcvp": PATH_PROJECT_ROOT / "db" / "wcvp.db",
-    "cmaup": PATH_PROJECT_ROOT / "db" / "cmaup.db",
-    "taxtree": PATH_PROJECT_ROOT / "db" / "taxtree.db",
+    "ethnobot": PATH_DATA_FOLDER / "ethnobot.db",
+    "brenda": PATH_DATA_FOLDER / "brenda.db",
+    "chebi": PATH_DATA_FOLDER / "chebi.db",
+    "wcvp": PATH_DATA_FOLDER / "wcvp.db",
+    "cmaup": PATH_DATA_FOLDER/ "cmaup.db",
+    "taxtree": PATH_DATA_FOLDER / "taxtree.db",
 }
 
 class DBManager:

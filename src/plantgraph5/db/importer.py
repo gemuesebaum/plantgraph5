@@ -10,7 +10,7 @@ from typing import Dict, Optional
 import pandas as pd
 from sqlalchemy import text
 
-from plantgraph5.constants import PATH_DB_FOLDER
+from plantgraph5.constants import PATH_DATA_FOLDER
 from plantgraph5.db.manager import DBManager, DB_REGISTRY
 
 # Note: this importer is designed for the specific structure of the biokb db zips, 
@@ -40,14 +40,14 @@ class SourceSpec:
          Note: the zip file is kept in the db folder, 
          but the extracted .db is renamed to the canonical name (e.g. "brenda.db") for use by importer and other manager code.
         """
-        return PATH_DB_FOLDER / self.zip_filename
+        return PATH_DATA_FOLDER / self.zip_filename
 
     @property
     def canonical_db_path(self) -> Path:
-            """ Local path where the extracted .db file should be placed under its canonical name (e.g. "brenda.db").
-            This is the path that DB_REGISTRY should point to for this source.
-            """
-        return PATH_DB_FOLDER / self.canonical_db_filename
+        """ Local path where the extracted .db file should be placed under its canonical name (e.g. "brenda.db").
+        This is the path that DB_REGISTRY should point to for this source.
+        """
+        return PATH_DATA_FOLDER / self.canonical_db_filename
 
 
 class DBImporter:
@@ -79,7 +79,7 @@ class DBImporter:
             urllib.request.urlretrieve(url=url, filename=dest)
 
     def _extract_inner_db_to_temp(self, zip_path: Path, inner_db_filename: str, tmp_path: Path, force: bool) -> None:
-            """ Extracts the inner .db file from the given zip and saves it to a temporary path."""
+        """ Extracts the inner .db file from the given zip and saves it to a temporary path."""
         tmp_path.parent.mkdir(parents=True, exist_ok=True)
         if tmp_path.exists() and not force:
             return
@@ -99,13 +99,13 @@ class DBImporter:
         Ensures DB_REGISTRY paths exist on disk under canonical names.
         Returns mapping source -> canonical db path.
         """
-        PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
+        PATH_DATA_FOLDER.mkdir(parents=True, exist_ok=True)
         out: Dict[str, Path] = {}
 
         for s in self.SOURCES:
             self._download(s.url, s.zip_path, force=force)
 
-            tmp_db = PATH_DB_FOLDER / f".__tmp__{s.inner_db_filename}"
+            tmp_db = PATH_DATA_FOLDER / f".__tmp__{s.inner_db_filename}"
             self._extract_inner_db_to_temp(s.zip_path, s.inner_db_filename, tmp_db, force=True)
 
             # Atomic replace (safe rename pattern)
@@ -161,10 +161,10 @@ class DBImporter:
         chunksize: int = 50_000,
         disable_fk_checks: bool = True,
     ) -> Dict[str, int]:
-            """
-            Main method to stage all sources to MySQL. Downloads, extracts, and stages each source in turn.
-            Returns a mapping from source name to number of tables staged for that source.
-            """
+        """
+        Main method to stage all sources to MySQL. Downloads, extracts, and stages each source in turn.
+        Returns a mapping from source name to number of tables staged for that source.
+        """
         self.db_manager.ping()
         extracted = self.download_extract_rename_all(force=force_download)
 
