@@ -24,6 +24,7 @@ dependencies = [
     "biokb-ipni",
     "biokb-wcvp",
     "biokb-coconut",
+    "fastapi>=0.129.0",
 ]
 
 
