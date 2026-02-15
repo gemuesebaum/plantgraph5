@@ -5,7 +5,7 @@ from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from plantgraph5.constants import (
     PATH_PROJECT_ROOT, 
-    MYSQL_CONN_DB, 
+    MYSQL_CONN_STR, 
     PATH_ETHNOBOT_V1_DB
 )
 
@@ -27,7 +27,9 @@ class DBManager:
     """
     Central manager for database connections.
     """
-    def __init__(self, connection_str: Optional[str] = DEFAULT_CON_STRING, engine: Optional[Engine] = None):
+    def __init__(self, 
+                 connection_str: Optional[str] = MYSQL_CONN_STR, 
+                 engine: Optional[Engine] = None):
         if engine:
             self.engine = engine
         else:
@@ -38,7 +40,10 @@ class DBManager:
             
             self.engine = create_engine(connection_str, echo=False)
         
-        self.SessionLocal = sessionmaker(bind=self.engine)
+        self.SessionLocal = sessionmaker(bind=self.engine,
+                                         autoflush=,
+                                         autocommit=False,
+                                         future = True)
 
     @contextmanager
     def get_session(self) -> Generator[Session, None, None]:
