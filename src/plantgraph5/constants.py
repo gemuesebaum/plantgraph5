@@ -16,8 +16,8 @@ COCONUT_CSV_URL = "https://coconut.s3.uni-jena.de/prod/downloads/2026-01/coconut
 
 
 #MYSQL_CONN_STR = "mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
-MYSQL_CONN_STR = "mysql+pymysql://biokb_user:biokb_passwd@mysql:3306/biokb"
-
+# change done so that it works from within the docker container. The hostname "mysql" refers to the mysql service defined in docker-compose.yml, which runs the MySQL server. When running outside of Docker, you can use "localhost" instead.
+MYSQL_CONN_STR = "mysql+pymysql://biokb_user:biokb_passwd@mysql:3306/biokb" 
 MYSQL_CONN_STR_NO_FK = (
     MYSQL_CONN_STR+"?init_command=SET+SESSION+FOREIGN_KEY_CHECKS=0"
 )
