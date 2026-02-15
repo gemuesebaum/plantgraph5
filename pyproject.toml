@@ -16,7 +16,12 @@ dependencies = [
     "tqdm",
     "en-core-web-md==3.8.0",
     "ipykernel>=7.1.0",
-    "podman-compose"
+    "podman-compose",
+    "biokb-chebi>=0.1.4",
+    "biokb-coconut>=0.1.5",
+    "biokb-ipni>=0.1.9",
+    "biokb-taxtree>=0.1.1",
+    "biokb-wcvp>=0.1.0",
 ]
 
 
