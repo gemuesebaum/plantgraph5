@@ -10,15 +10,12 @@ from typing import Dict, Optional
 import pandas as pd
 from sqlalchemy import text
 
-from plantgraph5.constants import PATH_DATA_FOLDER
+from plantgraph5.constants import PATH_DATA_FOLDER, OWNCLOUD_DAV_BASE
 from plantgraph5.db.manager import DBManager, DB_REGISTRY
 
 # Note: this importer is designed for the specific structure of the biokb db zips, 
 # which contain a single .db file with a name like {source}_biokb.db. 
 # It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
-OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
-
-
 @dataclass(frozen=True)
 class SourceSpec:
     """ Specification for a single data source to be imported. Contains all info needed to download, extract, and stage it.
@@ -104,12 +101,12 @@ class DBImporter:
 
         for s in self.SOURCES:
             self._download(s.url, s.zip_path, force=force)
-
-            tmp_db = PATH_DATA_FOLDER / f".__tmp__{s.inner_db_filename}"
-            self._extract_inner_db_to_temp(s.zip_path, s.inner_db_filename, tmp_db, force=True)
-
-            # Atomic replace (safe rename pattern)
-            tmp_db.replace(s.canonical_db_path)  # Path.replace == os.replace [web:130]
+            self._extract_inner_db_to_temp(
+                s.zip_path,
+                s.inner_db_filename,
+                s.canonical_db_path,
+                force=force,
+            )
 
             out[s.source] = s.canonical_db_path
             print(f"Ready: {s.source} -> {s.canonical_db_path}")
