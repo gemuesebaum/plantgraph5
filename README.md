@@ -1,7 +1,16 @@
-# MaPaDaAr
+# Plant_Graph
+This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing, using data integration from multiple biological databases.
 
-Ma(ryam)Pa(ul)Da(vid)Ar(ianna)
+# Background
 
-Initial ("Dummy") Repository before we create an official one (with group name, etc.)
+# Project Structure
 
-For the Plab2 Project
+# Installation
+
+# Dependencies
+
+# Data sources
+
+# Authors
+
+
