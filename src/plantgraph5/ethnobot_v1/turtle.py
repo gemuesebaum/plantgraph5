@@ -16,6 +16,7 @@ import zipfile
 import spacy
 import numpy as np
 from numpy.typing import NDArray
+from typing import Iterable
 
 
 
@@ -25,9 +26,12 @@ class TurtleCreatorEthnobot:
         self,
         engine: Engine | None = None,
         export_to_folder: str|Path = c.PATH_TURTLES_FOLDER,
-        url_ethnobot_v1 = c.ETHNOBOT_V1_URL,
-        path_ethnobot_v1_db = c.PATH_ETHNOBOT_V1_DB,
-        use_vector_embedding_search = True
+        url_ethnobot_v1: str = c.ETHNOBOT_V1_URL,
+        path_ethnobot_v1_db: str|Path = c.PATH_ETHNOBOT_V1_DB,
+        ncbi_taxonomy_url: str = c.NCBI_TAXONOMY_URL,
+        path_data_folder: str|Path = c.PATH_DATA_FOLDER,
+        key_words_regex: Iterable[str] = c.KEYWORDS_REGEX_ETHNOBOT_V1,
+        use_vector_embedding_search: bool = True
         ) -> None:
         
         path_ethnobot_v1_db = Path(path_ethnobot_v1_db)
@@ -35,12 +39,16 @@ class TurtleCreatorEthnobot:
         
         # If no engine is passed, the ethnobot_v1_db is downloaded
         # and an sqlalchemy engine is initialized referencing this engine
-        if not engine:
+        if engine is None:
             if not path_ethnobot_v1_db.exists():
                 urllib.request.urlretrieve(url=url_ethnobot_v1, filename=path_ethnobot_v1_db)
             engine = create_engine(f"sqlite:///{path_ethnobot_v1_db}")
-        self.engine = engine
+            
+        self.engine: Engine = engine
         self.export_to_folder = Path(export_to_folder)
+        self.path_data_folder = Path(path_data_folder)
+        self.ncbi_taxonomy_url: str = ncbi_taxonomy_url
+        self.key_words_regex: Iterable[str] = key_words_regex
         self.Session = sessionmaker(bind=self.engine)
         
         # Loads the natural language processing model(nlp)
@@ -76,7 +84,7 @@ class TurtleCreatorEthnobot:
         """
         graph = self._get_empty_graph_with_namespaces()
         
-        df: DataFrame = self._df_traditional_usage
+        df: DataFrame = self.df_traditional_usage
         
         
         # The idea is that we create per taxon node one traditional_usage node that
@@ -84,23 +92,22 @@ class TurtleCreatorEthnobot:
         
         tax_ids = df["tax_id"].unique()
         
-        
-        
-        print("Number of tax ids", len(tax_ids))
+
         
         for tax_id in tax_ids:
             
             # We extract from the large dataframe only the entries corresponding to the tax_id
             # that we are currently processing
-            df_sub = df[df["tax_id"] == tax_id]
+            df_sub: DataFrame = df[df["tax_id"] == tax_id]
             
-            # We take all unique usage terms connected to the tax id
-            usage_terms = df_sub["usage_term"].unique()
+            # We take all unique usage terms and usage categories connected to the tax id
+            usage_terms: list[str] = df_sub["usage_term"].dropna().unique().tolist()
+            usage_categories: list[str] = df_sub["usage_category"].dropna().unique().tolist()
             
             # We flag if in any of those entries the words skin or wound 
             # are explicitly used or associated 
-            has_keyword_skin = df_sub["has_keyword_skin"].any()
-            has_keyword_wound = df_sub["has_keyword_wound"].any()
+            has_keyword_skin: bool = bool(df_sub["has_keyword_skin"].any())
+            has_keyword_wound: bool = bool(df_sub["has_keyword_wound"].any())
             
             traditional_usage_node: URIRef = namespaces.ethnobot_traditional_usage_ns[str(tax_id)]
             
@@ -140,6 +147,15 @@ class TurtleCreatorEthnobot:
                     Literal(usage_term, datatype=XSD.string)
                     )
                 )
+                
+            for usage_category in usage_categories:
+                graph.add(
+                triple=(
+                    traditional_usage_node,
+                    namespaces.ethnobot_relation["usage_category"],
+                    Literal(usage_category, datatype=XSD.string)
+                    )
+                )
 
             taxon_node = namespaces.tax_ns[str(tax_id)]
             
@@ -162,7 +178,7 @@ class TurtleCreatorEthnobot:
         wound healing
 
         Returns:
-            Path: path to the created turtle file
+            Path: Path to the created turtle file
         """
         
         df: DataFrame = self.df_traditional_usage
@@ -188,18 +204,16 @@ class TurtleCreatorEthnobot:
             
             df_sub: DataFrame = df[df["tax_id"] == tax_id]
             
-            print(df_sub)
-            print(df_sub["use_reports"])
             
             if (df_sub["use_reports"] > 0).any():
-                total_use_reports = df_sub["use_reports"].sum()
+                total_use_reports: int = int(df_sub["use_reports"].sum())
             else:
                 total_use_reports = 0
             
             
             use_values: Series[float] = df_sub["use_value"]
             if (use_values > 0).any():
-                use_value = use_values.sum() / (use_values > 0).sum()
+                use_value: float = float((use_values.sum() / (use_values > 0).sum()))
             else:
                 use_value = 0.0
             
@@ -226,7 +240,7 @@ class TurtleCreatorEthnobot:
                 triple=(
                     importance_statistic_node,
                     namespaces.ethnobot_relation["total_use_reports"],
-                    Literal(total_use_reports, datatype=XSD.float)
+                    Literal(total_use_reports, datatype=XSD.integer)
                 )
             )
             
@@ -290,10 +304,15 @@ class TurtleCreatorEthnobot:
         return graph
     
     def _get_df_traditional_usage(self) -> DataFrame:
-        """
+        """This function is the central function to call to get
+        the extracted and filtered data from the ethnobot_v1 database.
+        The following steps are taken:
+        - Querying of the ethnobot_v1 database
+        - Filtering of the extracted data
+        - Mapping of the scientific name to the corresponding taxonomy id
 
         Returns:
-            DataFrame: _description_
+            DataFrame: Dataframe containing the ethnobot_v1 database data
         """
         df: DataFrame = self._extract_traditional_usage_data()
         df = self._filter_traditional_usage_data(df=df)
@@ -332,11 +351,17 @@ class TurtleCreatorEthnobot:
         # Drop empty rows
         df = df.dropna(subset=cols, axis=0, how="all")
         # Set all string entries to lower case for easier handling
-        df = df.map(lambda x: x.lower() if isinstance(x, str) else x)
+        for col in df.select_dtypes(include="object", exclude="number"):
+            df[col] = df[col].str.lower()
 
         return df
     
-    def _filter_regex(self, df:DataFrame, columns: list[str], keywords: list[str] = ["skin", "wound"]) -> DataFrame:
+    def _filter_regex(self, df:DataFrame, columns: list[str], keywords: list[str] = None) -> DataFrame:
+        
+        if keywords is None:
+            keywords = self.key_words_regex
+        
+        df = df.copy()
         pattern = "|".join(keywords)
         # Each column defined in the columns argument is searched for the keywords. If it contains a keyword True else False
         mask = df[columns].apply(lambda x: x.str.contains(pattern, case=False, regex=True)).any(axis=1)
@@ -371,7 +396,7 @@ class TurtleCreatorEthnobot:
             DataFrame: Dataframe that contains traditional usage terms that have > 0.9 cosine similarity to any
                        of the keywords
         """
-        df_filtered = df[~df["regex_match"]].copy()
+        df_filtered: DataFrame = df[~df["regex_match"]].copy()
 
         # Using the "en_core_web_md" model from the spacy library, keywords are converted to vector embeddings
         
@@ -385,22 +410,18 @@ class TurtleCreatorEthnobot:
         if np.any(np.all(keyword_vectors == 0, axis=1)):
             raise ValueError("One of the keywords passed has no valid embedding. Change your choices")
         
-        print("Shape keyword vectors", keyword_vectors.shape)
 
         # Then you push all the usage terms through the model
         # In batches of 100 to speed up the embedding
         # Depending on CPU you can choose higher batch sizes
-        usage_terms_results = list(self.nlp.pipe(df_filtered["usage_term"], batch_size=100))
+        usage_terms_results: list = list(self.nlp.pipe(df_filtered["usage_term"], batch_size=100))
         
-        # Same as for the keywords from the return of the model we only need the vextor embeddings
+        # Same as for the keywords from the return of the model we only need the vector embeddings
         term_vectors: NDArray = np.array(
             [term.vector if term.has_vector else np.zeros_like(keyword_vectors[0]) for term in usage_terms_results]
         )
-
-        print("Shape term vectors", term_vectors.shape)
     
-    
-        cos_sim_match = np.zeros(len(term_vectors), dtype=bool)
+        cos_sim_match: NDArray = np.zeros(len(term_vectors), dtype=bool)
         
         # Mark vectors that are all zero because they would later cause a division by zero error
         valid_terms: NDArray = np.linalg.norm(term_vectors, axis=1) > 0
@@ -451,7 +472,7 @@ class TurtleCreatorEthnobot:
         # After trying out the vector embedding filtering we
         # Noticed that some keywords unrelated to wound healing often matched with the embedding approach
         # We simply filter out the words we noticed and that are clearly wrong and of high frequency
-        words_exclude = ["stomach", "throat", "abdominal"]
+        words_exclude: list[str] = ["stomach", "throat", "abdominal"]
         pattern: str = "|".join(words_exclude)
         
         # Tries to match the pattern to any entry in column "usage_term" or "usage_category"
@@ -477,7 +498,7 @@ class TurtleCreatorEthnobot:
         Returns:
             DataFrame: Updated Dataframe containing a "tax_id" column
         """
-
+        df = df.copy()
         cols: list[str] = ["scientific_name","genus","species"]
         
         # Drop rows that have missing values in all three rows
@@ -517,32 +538,40 @@ class TurtleCreatorEthnobot:
         return df
 
         
-    def _get_ncbi_tax_id_table(self, data_dir: str|Path =c.PATH_DATA_FOLDER) -> dict[str, int]:
+    def _get_ncbi_tax_id_table(self,
+                               data_dir: str|Path = None,
+                               ncbi_taxonomy_url: str = None) -> dict[str, int]:
+        
         """Function creates a dictionary that maps the scientific name of a species
         to its ncbi taxonomy id. This dictionary is used to map the scientific names of plants. To their
         taxonomy id.
 
         Args:
-            data_dir (str|Path, optional): Path to the data folder. Defaults to c.PATH_DATA_FOLDER.
+            data_dir (str|Path, optional): Path to the data folder. Defaults to None.
+            ncbi_taxonomy_url (str, optional): url that points to the ncbi taxonomy datafile. Defaults to None.
 
         Returns:
             dict[str, int]: Dictionary that maps the scientific name of a species to its taxonomy id
         """
         
-
+        if ncbi_taxonomy_url is None:
+            ncbi_taxonomy_url = self.ncbi_taxonomy_url
+        if data_dir is None:
+            data_dir = self.path_data_folder
+            
         zip_file_path: Path = Path(data_dir) / "taxdmp.zip"
         names_file_path: Path = Path(data_dir) / "names.dmp"
 
-    
+        # Download and extraction of the ncbi taxonomy data
+        # linking scientific name and taxonomy id
         if not names_file_path.exists():
             
-            urllib.request.urlretrieve(c.NCBI_TAXONOMY_URL, zip_file_path)
-
-    
+            urllib.request.urlretrieve(ncbi_taxonomy_url, zip_file_path)
             with zipfile.ZipFile(zip_file_path, "r") as z:
                 z.extract("names.dmp", data_dir)
-
+            zip_file_path.unlink()
         
+        # Read data to a dataframe
         df: DataFrame = pd.read_csv(
             filepath_or_buffer=names_file_path,
             sep="|",
@@ -552,11 +581,10 @@ class TurtleCreatorEthnobot:
    
         cols = ["name", "name_class"]
         df[cols] = df[cols].apply(lambda x: x.str.strip().str.lower())
-        
         df = df[df["name_class"] == "scientific name"]
 
+        # Create dictionary that maps: scientific name -> taxonomy id
         sci_name_tax_id_mapper: dict[str, int] = dict(zip(df["name"], df["tax_id"]))
-     
         return sci_name_tax_id_mapper
         
 
