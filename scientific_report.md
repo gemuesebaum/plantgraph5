@@ -1,0 +1,28 @@
+# Plant Graph
+
+## Abstract 
+
+Wound healing is a complex biological process involving multiple interconnected molecular pathways. The identification of new therapeutic agents to support this process remains an active area of research. Due to the historical and ongoing significance of plants in medicine, as highlighted in ethnobotanical literature, we hypothesize that unidentified metabolites from Mediterranean plants may have therapeutic properties that can enhance wound healing processes. Until now, identifying these compounds has been challenging and has required time-consuming ethnobotanical fieldwork and pharmacological laboratory experiments. 
+This study presents a computational, in-silico framework for the systematic identification and evaluation of Mediterranean plant metabolites as potential drug candidates in the context of wound healing. We use a plant-to-drug approach that combines findings from ethnobotanical studies with data from biochemical, disease, drug, and chemical–gene/protein interaction databases to identify these metabolites. We integrated ethnobotanical and metabolomic databases to identify secondary metabolites from Mediterranean medicinal plants and evaluate their activity on human protein targets and pathways associated with wound healing. Data were drawn from multiple curated databases, including COCONUT, PubChem, BRENDA, KEGG, DisGeNET, DrugBank, and ChEMBL, and integrated using relational database systems and network analysis tools.
+By employing our in-silico approach, which integrates data from various sources and utilizes computational methods,  we aim to accelerate the identification process and establish a foundation for future experimental validation and drug development.
+(still need to add some details after we get the final results)
+
+## Introduction
+
+From a clinical perspective, wound healing is crucial because the skin acts as the main mechanical barrier that preserves physiological balance and protects the body from pathogens, dehydration, and external factors (Boleti et al., 2025). A failure in the healing process can result in chronic, non-healing wounds that may lead to severe infections, amputations, or even death. Globally, chronic wounds, for example, affect an estimated 178 million people; roughly 2.1% of the world's population, and impose a significant economic burden, with annual management costs exceeding $25 billion (Mamun et al., 2024). Thus, there is an urgent, unmet medical need for effective treatments, especially as the global population ages and rates of obesity and diabetes continue to rise (Järbrink et al., 2016).
+On the molecular level, wound healing is an intricately orchestrated biological process categorized into four overlapping phases: hemostasis, inflammation, proliferation, and tissue remodeling (Shukla et al., 2019). This complex sequence is driven by a dynamic interplay of signaling molecules, including growth factors (such as VEGF, PDGF, and FGF), which stimulate cell division, and cytokines, which coordinate the inflammatory response (Lebedeva et al., 2023). Key regulatory pathways, such as TGF-β/Smad3, NF-κB, and HIF-α, serve as essential molecular switches that control immune activation, collagen deposition, and vascular regeneration (Zhang et al., 2025). Additionally, post-translational mechanisms like ubiquitination and the action of matrix metalloproteinases are critical for the precise regulation of protein stability and the orderly maturation of the extracellular matrix (Zhang et al., 2025).
+For thousands of years, medicinal plants have provided the primary resource for human healing, with ancient manuscripts like Dioscorides’ "De Materia Medica" serving as essential precursors to modern pharmacopoeias (Tsioutsiou et al., 2022). In modern pharmacology, this traditional knowledge has evolved into evidence-based phytotherapy, identifying bioactive molecules that can regulate critical signaling pathways to coordinate tissue repair (Tsioutsiou et al., 2017). Medicinal plants contain bioactive compounds like flavonoids, alkaloids, and tannins. These compounds have important benefits and have been shown to exhibit anti-inflammatory, antioxidant, and immunomodulatory properties that affect these pathways (Esad et al., 2025). 
+Plants from the Mediterranean region are given special attention due to their exceptional biodiversity, which showcases a wealth of herbal qualities that are part of a large ethnobotanical heritage that has historically been the main source for treating wounds for thousands of years (Tsioutsiou et al., 2022). This heritage is based on historical texts that continue to guide the identification of bioactive species across the Mediterranean basin. In modern Mediterranean communities, particularly in rural or underserved areas, these traditional practices remain as a vital parallel system of care transmitted through matrilineal generations to manage skin conditions (Costa & Serra, 2025). Despite this rich traditional knowledge, a significant gap remains as only a small proportion of these plants have been chemically characterized, and only 12% of species traditionally used for skin healing are currently catalogued by the European Medicines Agency (Tsioutsiou et al., 2017). Consequently, there is a critical need to integrate bioinformatics and systems biology to systematically map these complex regulatory networks and provide a computational framework to guide future experimental pharmacological research.
+
+
+
+
+## Methods
+
+
+
+## Results & Discussion
+
+## Conclusion
+
+## References
