@@ -17,6 +17,7 @@ import spacy
 import numpy as np
 from numpy.typing import NDArray
 from typing import Iterable
+import requests
 
 
 
@@ -31,7 +32,8 @@ class TurtleCreatorEthnobot:
         ncbi_taxonomy_url: str = c.NCBI_TAXONOMY_URL,
         path_data_folder: str|Path = c.PATH_DATA_FOLDER,
         key_words_regex: Iterable[str] = c.KEYWORDS_REGEX_ETHNOBOT_V1,
-        use_vector_embedding_search: bool = True
+        use_vector_embedding_search: bool = True,
+        verbose:bool = True,
         ) -> None:
         
         path_ethnobot_v1_db = Path(path_ethnobot_v1_db)
@@ -43,7 +45,7 @@ class TurtleCreatorEthnobot:
             if not path_ethnobot_v1_db.exists():
                 urllib.request.urlretrieve(url=url_ethnobot_v1, filename=path_ethnobot_v1_db)
             engine = create_engine(f"sqlite:///{path_ethnobot_v1_db}")
-            
+        self.verbose = verbose
         self.engine: Engine = engine
         self.export_to_folder = Path(export_to_folder)
         self.path_data_folder = Path(path_data_folder)
@@ -73,6 +75,10 @@ class TurtleCreatorEthnobot:
             self._ncbi_tax_id_table = self._get_ncbi_tax_id_table()
             
         return self._ncbi_tax_id_table
+    
+    def _print(self, text:str) -> None:
+        if self.verbose:
+            print(text)
 
     def create_traditional_usage_ttl(self) -> Path:
         """This function creates a turtle file containing information
@@ -82,6 +88,7 @@ class TurtleCreatorEthnobot:
         Returns:
             Path: path to the created turtle file
         """
+        
         graph = self._get_empty_graph_with_namespaces()
         
         df: DataFrame = self.df_traditional_usage
@@ -92,8 +99,8 @@ class TurtleCreatorEthnobot:
         
         tax_ids = df["tax_id"].unique()
         
-
         
+        self._print("Creating turtle file for TraditionalUsage nodes...")
         for tax_id in tax_ids:
             
             # We extract from the large dataframe only the entries corresponding to the tax_id
@@ -168,7 +175,7 @@ class TurtleCreatorEthnobot:
             
         out_destination = (self.export_to_folder / "traditional_usage.ttl")
         graph.serialize(out_destination, format="ttl")
-            
+        self._print(f"Done. File created at: {str(out_destination)}")
         return out_destination
     
     
@@ -199,7 +206,7 @@ class TurtleCreatorEthnobot:
         # This way you can filter for plants that have a traditional usage related to plants
         # and you can filter for plants species where the traditional usage was reported
         # a certain number of times
-        
+        self._print("Creating turtle file for ImportanceStatistic nodes...")
         for tax_id in tax_ids:
             
             df_sub: DataFrame = df[df["tax_id"] == tax_id]
@@ -212,10 +219,7 @@ class TurtleCreatorEthnobot:
             
             
             use_values: Series[float] = df_sub["use_value"]
-            if (use_values > 0).any():
-                use_value: float = float((use_values.sum() / (use_values > 0).sum()))
-            else:
-                use_value = 0.0
+            use_value: float = float(use_values.mean()) if use_values.notna().any() else 0.0
             
             importance_statistic_node: URIRef = namespaces.ethnobot_importance_statistic_ns[str(tax_id)]
             traditional_usage_node: URIRef = namespaces.ethnobot_traditional_usage_ns[str(tax_id)]
@@ -262,7 +266,7 @@ class TurtleCreatorEthnobot:
         
         out_destination: Path = (self.export_to_folder / "importance_statistic.ttl")
         graph.serialize(destination=out_destination, format="ttl")
-        
+        self._print(f"Done. File created at: {str(out_destination)}")
         return out_destination
             
     
@@ -314,8 +318,11 @@ class TurtleCreatorEthnobot:
         Returns:
             DataFrame: Dataframe containing the ethnobot_v1 database data
         """
+        self._print("Extract data from ethnobot_v1 database...")
         df: DataFrame = self._extract_traditional_usage_data()
+        self._print("Filtering data...")
         df = self._filter_traditional_usage_data(df=df)
+        self._print("Mapping scientific names to taxonomy ids...")
         df = self._map_name_ncbi_tax_id(df)
         return df
     
@@ -357,6 +364,22 @@ class TurtleCreatorEthnobot:
         return df
     
     def _filter_regex(self, df:DataFrame, columns: list[str], keywords: list[str] = None) -> DataFrame:
+        """Filters a dataframe containing for keywords using regular expressions.
+
+        Parameters
+        ----------
+        df : DataFrame
+            Dataframe containing traditional usage data from ethnobot database v1
+        columns : list[str]
+            columns that are queried using the regular expression
+        keywords : list[str], optional
+            list of keywords that make up the regular expression, by default None
+
+        Returns
+        -------
+        DataFrame
+            Dataframe containing columns indicating a regex match or match of key words "skin" and/or "wound"
+        """
         
         if keywords is None:
             keywords = self.key_words_regex
@@ -439,13 +462,13 @@ class TurtleCreatorEthnobot:
 
         # Assign back to original df
         df["cosine_similarity_match"] = False
-        df.loc[df_filtered.index, "cosine_similarity_match"] = cos_sim_match
+        df.loc[df_filtered.index, "cosine_similarity_match"] = pd.Series(cos_sim_match, index=df_filtered.index)
 
         return df
     
     
     def _filter_traditional_usage_data(self, df: DataFrame) -> DataFrame:
-        """FIlters out extracted rows from the ethnobot database that have no connection
+        """Filters out extracted rows from the ethnobot database that have no connection
         to wound healing. 
 
         Args:
@@ -459,9 +482,10 @@ class TurtleCreatorEthnobot:
         columns_to_search: list[str] = ["usage_term","usage_category"]
         
         keywords_for_vector_embedding: list[str] = ["wound", "skin", "inflammation", "heal"]
-        
-        df = self._filter_regex(df, columns=columns_to_search, keywords=["skin"])
+        self._print("Filter data using regular expressions...")
+        df = self._filter_regex(df, columns=columns_to_search, keywords=self.key_words_regex)
         if self.use_vector_embedding_search:
+            self._print("Filter data using text embeddings...")
             df = self._filter_using_text_embeddings(df, keywords=keywords_for_vector_embedding)
             # Keep only the rows that have a regex or cosine_similarity_match
             df = df[df["regex_match"] | df["cosine_similarity_match"]]
@@ -565,8 +589,13 @@ class TurtleCreatorEthnobot:
         # Download and extraction of the ncbi taxonomy data
         # linking scientific name and taxonomy id
         if not names_file_path.exists():
-            
-            urllib.request.urlretrieve(ncbi_taxonomy_url, zip_file_path)
+            try:
+                urllib.request.urlretrieve(ncbi_taxonomy_url, zip_file_path)
+            except Exception:
+                response = requests.get(ncbi_taxonomy_url, headers={"User-Agent": "Mozilla/5.0"})
+                with open(zip_file_path, "wb") as f:
+                    f.write(response.content)
+                    
             with zipfile.ZipFile(zip_file_path, "r") as z:
                 z.extract("names.dmp", data_dir)
             zip_file_path.unlink()
