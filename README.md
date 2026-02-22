@@ -28,7 +28,23 @@ flowchart TD
 
 # Dependencies
 Dependencies are managed via pyproject.toml. See the file for the full list of required packages.
+
+
 # Data sources
+
+| Source | Type | URL |
+|---|---|---|
+| COCONUT | Plant metabolites | https://coconut.naturalproducts.net |
+| NCBI Taxonomy | Taxonomic identifiers | https://ftp.ncbi.nlm.nih.gov/pub/taxonomy |
+| Gene Ontology (GO) | Biological processes | https://geneontology.org |
+| Ethnobotanical DB | Traditional medicinal use records | (OwnCloud DAV share) |
+| PubChem | Chemical structures & bioactivities | https://pubchem.ncbi.nlm.nih.gov |
+| DrugBank | Drug targets & mechanisms | https://go.drugbank.com |
+| ChEMBL | Bioactive molecules | https://www.ebi.ac.uk/chembl |
+| DisGeNET | Disease-gene associations | https://www.disgenet.org |
+| KEGG | Metabolic pathways | https://www.genome.jp/kegg |
+
+---
 
 # Authors
 - Arianna Zuanazzi
