@@ -1,5 +1,6 @@
-# Plant_Graph_5
 ![plantgraph5](imgs/logo_readme.png)
+
+# Plant Graph 5
 
 This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing, using data integration from multiple biological databases.
 
