@@ -1,7 +1,7 @@
 # Tasks
 
 ## Major Tasks
-- [ ] Database Management System (SQLite etc.) --> src/db
+- [x] Database Management System (SQLite etc.) --> src/db
   - Assigned to Arianna
 - [ ] Unstructured data (+ Reactome Data?)
   - Paul

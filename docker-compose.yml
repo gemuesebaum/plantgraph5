@@ -1,5 +1,5 @@
 # version: "1.0"
-name: mapadaar
+name: plantgraph5
 
 services:
 
@@ -25,7 +25,7 @@ services:
     command: >
       --character-set-server=utf8mb4
       --collation-server=utf8mb4_0900_as_ci
-      --sql-mode="STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION"
+
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_passwd"]
       interval: 10s
