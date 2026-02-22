@@ -25,11 +25,42 @@ flowchart TD
   MYSQL --> PMA
 ```
 - PlantGraph5 implements a three-stage ETL pipeline to integrate heterogeneous ethnobotanical and biomedical data into a unified knowledge graph. Input data — including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets from sources like COCONUT — is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into a MySQL database (`biokb`) running inside a Podman Compose stack. The BioKB notebook-driven pipeline handles extraction and transformation: ethnobotanical entries are filtered for wound-healing relevance using keyword regex and SpaCy semantic similarity, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle files (`ttls.zip`) using RDFLib. These Turtle exports are then loaded into Neo4j via the `rdflib-neo4j` backend, with a `Resource.uri` uniqueness constraint enforced to prevent duplicates across incremental imports. The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
-- 
+---
+
+### Services (Podman Compose Stack)
+
+| Service | Image | Port(s) | Credentials |
+|---|---|---|---|
+| MySQL | `mysql:8.4.0` | `3306` | `MYSQL_USER=biokb_user` / `MYSQL_PASSWORD=biokb_passwd` |
+| phpMyAdmin | `phpmyadmin:5.2.1` | `8081` | — |
+| Neo4j | `neo4j:5.26.14` | `7474` (Browser), `7687` (Bolt) | `NEO4J_AUTH=neo4j/neo4j_password` |
+
+---
+
+## Requirements
+
+- Python ≥ 3.12
+- Podman (or Docker) with Compose
+
+Key libraries:
+
+| Package | Purpose |
+|---|---|
+| `sqlalchemy` | ORM for relational access and ETL extraction |
+| `pandas` | Data manipulation |
+| `rdflib` | RDF/Turtle serialization |
+| `rdflib-neo4j` ≥ 1.1 | Neo4j RDF store backend |
+| `neo4j` | Neo4j Python driver (Bolt) |
+| `spacy` | Semantic filtering of ethnobotanical records |
+| `tqdm` | Progress reporting during import |
+
+Domain-specific BioKB packages (`biokb-chebi`, `biokb-coconut`, `biokb-ipni`, `biokb-wcvp`, `biokb-taxtree`) are pulled directly from Git repositories as `uv` sources for consistent versioning.
+
+---
 ## Installation
 
 ## Dependencies
-Dependencies are managed via pyproject.toml. See the file for the full list of required packages.
+Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
 
 
 ## Data sources
