@@ -220,7 +220,7 @@ notebooks/test2.db
 
 turtles/
 
-*.db
+#*.db
 data/
-db/
+#db/
 
