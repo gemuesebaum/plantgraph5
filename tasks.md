@@ -13,4 +13,7 @@
   - DONE (by Christian)
 - [ ] (Optional?) API
   - David
-- [ ] Example Notebooks
+- [ ] Example Demo Notebooks
+- [ ] Example Cypher Query Notebook
+  - Nuriye
+  
