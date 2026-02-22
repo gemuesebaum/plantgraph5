@@ -4,7 +4,26 @@ This is a python library presenting a computational framework for identifying Me
 # Background
 
 # Project Structure
-
+```mermaid
+flowchart TD
+  SRC["OwnCloud DAV share + public resources (NCBI/GO/...)"]
+  subgraph S["Podman Compose stack"]
+    MYSQL["MySQL (biokb)\nmysql:8.4.0 · port 3306"]
+    PMA["phpMyAdmin\nport 8081"]
+    NEO["Neo4j\nports 7474 (Browser) · 7687 (Bolt)"]
+  end
+  BIOKB["BioKB import + TTL export\nnotebook-driven · outputs: ttls.zip"]
+  LOADER["Neo4j Turtle loader\nrdflib-neo4j · constraint: Resource.uri unique"]
+  OUT["PlantGraph5 knowledge graph\nCypher queries · Neo4j Browser"]
+  SRC --> BIOKB
+  BIOKB --> MYSQL
+  MYSQL --> BIOKB
+  BIOKB --> LOADER
+  LOADER --> NEO
+  NEO --> OUT
+  MYSQL --> PMA
+```
+- PlantGraph5 implements a three-stage ETL pipeline to integrate heterogeneous ethnobotanical and biomedical data into a unified knowledge graph. Input data — including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets from sources like COCONUT — is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into a MySQL database (`biokb`) running inside a Podman Compose stack. The BioKB notebook-driven pipeline handles extraction and transformation: ethnobotanical entries are filtered for wound-healing relevance using keyword regex and SpaCy semantic similarity, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle files (`ttls.zip`) using RDFLib. These Turtle exports are then loaded into Neo4j via the `rdflib-neo4j` backend, with a `Resource.uri` uniqueness constraint enforced to prevent duplicates across incremental imports. The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
 # Installation
 
 # Dependencies
