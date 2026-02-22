@@ -15,5 +15,5 @@
   - David
 - [ ] Example Demo Notebooks
 - [ ] Example Cypher Query Notebook
-- [ ] Final Report (Discussion, Conclusion, Future Work)
   - Nuriye
+  
