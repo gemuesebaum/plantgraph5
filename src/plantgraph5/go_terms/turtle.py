@@ -7,6 +7,7 @@ from rdflib import RDF, XSD, Literal, URIRef, Graph
 from pathlib import Path
 import re
 from typing import Iterable
+import requests
 
 """
 The Rational behind this class is to ad gene ontology terms to the knowledge graph. In the knowledge graph we notices
@@ -24,11 +25,12 @@ class TurtleCreatorGO:
     
     def __init__(self,
                  uri: str = c.URI_NEO4J,
-                 auth: Iterable[str, str] = c.AUTH_NEO4J,
+                 auth: Iterable[str] = c.AUTH_NEO4J,
                  export_to_folder: str|Path = c.PATH_TURTLES_FOLDER,
                  go_url: str = c.GO_URL,
                  path_go_file: str|Path = c.PATH_GO_FILE,
-                 wound_related_keywords: Iterable[str] = c.WOUND_RELATED_KEYWORRDS_FOR_REGEX):
+                 wound_related_keywords: Iterable[str] = c.WOUND_RELATED_KEYWORDS_FOR_REGEX,
+                 verbose: bool = True) -> None:
 
         self.uri: str = uri
         self.auth: Iterable[str] = auth
@@ -38,6 +40,8 @@ class TurtleCreatorGO:
         self.path_go_file: Path = Path(path_go_file)
         self.export_to_folder = Path(export_to_folder)
         self._go = None
+        
+        self.verbose = verbose
         
         # These are used to clearly flag go term nodes that
         # are directly related to the keywords skin or wound 
@@ -62,13 +66,23 @@ class TurtleCreatorGO:
         
         if self._go is None:
             if not self.path_go_file.exists():
-                print("Downloading GO ontology...")
-                urllib.request.urlretrieve(url=self.go_url, filename=self.path_go_file)
-                print(f"Download finished!")
-
+                try:
+                    self._print("Downloading GO ontology...")
+                    urllib.request.urlretrieve(url=self.go_url, filename=self.path_go_file)
+                    self._print(f"Download finished!")
+                except Exception:
+                    self._print("Urllib request failed. Attempting to download via requests library")
+                    response = requests.get(self.go_url, headers={"User-Agent": "Mozilla/5.0"})
+                    with open(self.path_go_file, "wb") as f:
+                        f.write(response.content)
+                    self._print(f"Download finished!")
             self._go = Ontology(str(self.path_go_file))
 
         return self._go
+    
+    def _print(self, text:str) -> None:
+        if self.verbose:
+            print(text)
         
     def _get_go_identifiers(self) -> list[str]:
         """Queries for gene ontology references in the knowledge graph
@@ -115,14 +129,14 @@ class TurtleCreatorGO:
         visited: set = set()
         GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
     
-    
+        self._print("Creating turtle file for GoTerm nodes...")
         for go_term in go_terms:
             
             self._add_go_to_graph_rec(go_term, graph, visited, go_terms, go_roots=GO_ROOTS)
             
         out_destination: Path = (self.export_to_folder / "go_term.ttl")
         graph.serialize(destination=out_destination, format="ttl")
-        
+        self._print(f"Done. File created at: {str(out_destination)}")
         return out_destination
 
     
@@ -227,7 +241,7 @@ class TurtleCreatorGO:
         if go_term not in go_roots:
         
             
-            parents = term.superclasses(1, with_self=False)
+            parents: list = list(term.superclasses(1, with_self=False))
 
             for parent in parents:
                 
