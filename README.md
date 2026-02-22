@@ -1,9 +1,10 @@
 # Plant_Graph
 This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing, using data integration from multiple biological databases.
 
-# Background
+## Background
+Mediterranean plants have a long history of medicinal use documented in ethnobotanical literature, yet many of their bioactive secondary metabolites remain uncharacterized. PlantGraph5 provides a systematic, in-silico pipeline to identify and evaluate plant-derived metabolites as therapeutic agents in wound healing. It integrates ethnobotanical, metabolomic, taxonomic, and biomedical data from multiple curated sources into a unified relational and graph-based system, reducing reliance on time-consuming experimental screening and providing a foundation for future in vitro and in vivo validation.
 
-# Project Structure
+## Project Structure
 ```mermaid
 flowchart TD
   SRC["OwnCloud DAV share + public resources (NCBI/GO/...)"]
@@ -24,13 +25,14 @@ flowchart TD
   MYSQL --> PMA
 ```
 - PlantGraph5 implements a three-stage ETL pipeline to integrate heterogeneous ethnobotanical and biomedical data into a unified knowledge graph. Input data — including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets from sources like COCONUT — is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into a MySQL database (`biokb`) running inside a Podman Compose stack. The BioKB notebook-driven pipeline handles extraction and transformation: ethnobotanical entries are filtered for wound-healing relevance using keyword regex and SpaCy semantic similarity, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle files (`ttls.zip`) using RDFLib. These Turtle exports are then loaded into Neo4j via the `rdflib-neo4j` backend, with a `Resource.uri` uniqueness constraint enforced to prevent duplicates across incremental imports. The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
-# Installation
+- 
+## Installation
 
-# Dependencies
+## Dependencies
 Dependencies are managed via pyproject.toml. See the file for the full list of required packages.
 
 
-# Data sources
+## Data sources
 
 | Source | Type | URL |
 |---|---|---|
@@ -46,7 +48,7 @@ Dependencies are managed via pyproject.toml. See the file for the full list of r
 
 ---
 
-# Authors
+## Authors
 - Arianna Zuanazzi
 - David Buchmann
 - Maryam Mounad
