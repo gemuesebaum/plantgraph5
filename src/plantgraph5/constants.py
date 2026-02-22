@@ -20,6 +20,13 @@ MYSQL_CONN_STR_NO_FK = (
     MYSQL_CONN_STR+"?init_command=SET+SESSION+FOREIGN_KEY_CHECKS=0"
 )
 
+# Note: this importer is designed for the specific structure of the biokb db zips, 
+# which contain a single .db file with a name like {source}_biokb.db. 
+# It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
+OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
+
+
+
 MYSQL_CONTAINER = "mysql"
 MYSQL_ROOT_PASSWORD = "root_passwd"
 
