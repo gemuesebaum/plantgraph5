@@ -1,4 +1,6 @@
-# Plant_Graph
+# Plant_Graph_5
+![plantgraph5](imgs/pg_logo.png)
+
 This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing, using data integration from multiple biological databases.
 
 ## Background
@@ -59,6 +61,96 @@ Domain-specific BioKB packages (`biokb-chebi`, `biokb-coconut`, `biokb-ipni`, `b
 ---
 ## Installation
 
+**1. Clone the repository**
+
+```bash
+git clone https://gitlab.uni-bonn.de/bit/plab2/25/group_projects/plantgraph5.git
+cd plantgraph5
+```
+
+**2. Install dependencies**
+
+If [uv](https://docs.astral.sh/uv/) is installed:
+
+```bash
+uv venv
+source .venv/bin/activate
+uv sync
+```
+
+Otherwise:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install .
+```
+
+**3. Set up environment variables**
+
+```bash
+cp .env_template .env
+```
+
+Default credentials are pre-configured for this course project. Adjust `.env` only if you change them.
+
+**4. Start the Podman Compose stack**
+
+```bash
+podman-compose up -d
+```
+
+This launches MySQL, phpMyAdmin, and Neo4j with persistent volumes. Wait a few seconds for services to initialize before running the pipeline.
+
+To stop:
+
+```bash
+podman-compose down
+```
+
+To restart:
+
+```bash
+podman-compose start
+```
+
+---
+
+## Usage
+
+The pipeline is executed by running the notebooks in `notebooks/` in sequence.
+
+### Step 1: Import data and export Turtle files
+
+Open and run the import notebook. This stages data into MySQL (`biokb`) and exports `ttls.zip` containing RDF/Turtle files.
+
+### Step 2: Load Turtle files into Neo4j
+
+Open and run the loader notebook. This connects to Neo4j via Bolt (`bolt://localhost:7687`), creates the `Resource.uri` uniqueness constraint, and loads all Turtle files from `ttls.zip`.
+
+### Step 3: Explore the knowledge graph
+
+Open Neo4j Browser at http://localhost:7474 (user/password: `neo4j/neo4j_password`)
+
+Example Cypher query:
+
+```cypher
+MATCH (p:Resource)-[:HAS_TRADITIONAL_USAGE]->(u:Resource)
+RETURN p, u
+LIMIT 25
+```
+
+Validate the import with:
+
+```cypher
+MATCH (n) RETURN labels(n), count(n) ORDER BY count(n) DESC
+```
+
+phpMyAdmin is available at http://localhost:8081 for direct database inspection.
+
+
+---
+
 ## Dependencies
 Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
 
@@ -85,5 +177,8 @@ Dependencies are managed via `pyproject.toml`. See the file for the full list of
 - Maryam Mounad
 - Nuriye Solcan Teknekaya
 - Paul Korte
+  
+---
+## License
 
 
