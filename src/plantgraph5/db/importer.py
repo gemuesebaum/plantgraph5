@@ -10,13 +10,8 @@ from typing import Dict, Optional
 import pandas as pd
 from sqlalchemy import text
 
-from plantgraph5.constants import PATH_DATA_FOLDER
+from plantgraph5.constants import PATH_DATA_FOLDER, OWNCLOUD_DAV_BASE
 from plantgraph5.db.manager import DBManager, DB_REGISTRY
-
-# Note: this importer is designed for the specific structure of the biokb db zips, 
-# which contain a single .db file with a name like {source}_biokb.db. 
-# It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
-OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
 
 
 @dataclass(frozen=True)
