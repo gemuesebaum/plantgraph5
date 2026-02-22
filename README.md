@@ -1,11 +1,26 @@
 ![plantgraph5](imgs/logo_readme.png)
-
+---
 # Plant Graph 5
+- This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing. It integrates ethnobotanical, metabolomic, taxonomic, and biomedical data from multiple curated sources into a unified Neo4j knowledge graph, linking plants, their secondary metabolites, human protein targets, and wound healing pathways.
+---
+## Features
 
-This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing, using data integration from multiple biological databases.
+PlantGraph5 allows you to:
 
-## Background
-Mediterranean plants have a long history of medicinal use documented in ethnobotanical literature, yet many of their bioactive secondary metabolites remain uncharacterized. PlantGraph5 provides a systematic, in-silico pipeline to identify and evaluate plant-derived metabolites as therapeutic agents in wound healing. It integrates ethnobotanical, metabolomic, taxonomic, and biomedical data from multiple curated sources into a unified relational and graph-based system, reducing reliance on time-consuming experimental screening and providing a foundation for future in vitro and in vivo validation.
+1. Import and stage ethnobotanical and biomedical datasets into a relational MySQL database
+2. Filter plant records for wound-healing relevance using keyword matching and semantic similarity (not sure if this is accurate)
+3. Export harmonized entities and relations as RDF/Turtle files
+4. Load Turtle triples into a Neo4j knowledge graph for Cypher-based analysis
+5. Explore the graph via Neo4j Browser and phpMyAdmin
+
+To provide this, PlantGraph5:
+
+- Implements a three-stage ETL pipeline (Extract → Transform → Load)
+- Uses SQLAlchemy ORM for structured relational access
+- Serializes data as RDF triples with RDFLib, with consistent URI namespacing
+- Loads triples into Neo4j via `rdflib-neo4j`, enforcing `Resource.uri` uniqueness
+- Deploys all services via a Podman Compose stack for reproducibility
+---
 
 ## Project Structure
 ```mermaid
