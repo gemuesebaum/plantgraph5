@@ -41,7 +41,7 @@ PATH_GO_FILE: Path = PATH_DATA_FOLDER / "go.obo"
 PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
-#PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
+PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db" # To store dbs created during biokb_create_turtle_files notebook if required.
 PATH_ETHNOBOT_V1_DB: Path = PATH_DATA_FOLDER / "ethnobot_v1.db"
 
 
