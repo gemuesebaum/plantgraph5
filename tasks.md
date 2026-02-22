@@ -1,7 +1,7 @@
 # Tasks
 
 ## Major Tasks
-- [ ] Database Management System (SQLite etc.) --> src/db
+- [x] Database Management System (SQLite etc.) --> src/db
   - Assigned to Arianna
 - [ ] Unstructured data (+ Reactome Data?)
   - Paul
@@ -13,4 +13,7 @@
   - DONE (by Christian)
 - [ ] (Optional?) API
   - David
-- [ ] Example Notebooks
+- [ ] Example Demo Notebooks
+- [ ] Example Cypher Query Notebook
+- [ ] Final Report (Discussion, Conclusion, Future Work)
+  - Nuriye
