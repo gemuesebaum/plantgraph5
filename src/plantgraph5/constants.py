@@ -23,6 +23,7 @@ MYSQL_CONN_STR_NO_FK = (
 MYSQL_CONTAINER = "mysql"
 MYSQL_ROOT_PASSWORD = "root_passwd"
 
+SQLITE_BIOKB_CONN_STR = "sqlite:///" + os.path.join(Path.home(), ".biokb", "biokb.db")
 
 HOME_DIR: Path = Path().home()
 
@@ -43,11 +44,12 @@ PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
 PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
 PATH_ETHNOBOT_V1_DB: Path = PATH_DATA_FOLDER / "ethnobot_v1.db"
-
+SQLITE_ETHNOBOT_V1_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_V1_DB)
 
 
 PATH_ETHNOBOT_ZIP: Path = PATH_DATA_FOLDER / "prog_lab2.zip"
 PATH_ETHNOBOT_DB: Path = PATH_DATA_FOLDER / "prog_lab2.db"
+SQLITE_ETHNOBOT_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_DB)
 
     
 PATH_TURTLES_FOLDER: Path = PATH_PROJECT_ROOT / "turtles"
