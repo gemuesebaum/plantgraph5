@@ -18,11 +18,12 @@ from plantgraph5.constants import (
     MYSQL_CONN_DB,
     SQLITE_BIOKB_CONN_STR,
     SQLITE_ETHNOBOT_V1_CONN_STR,
-    SQLITE_ETHNOBOT_CONN_STR
+    SQLITE_ETHNOBOT_CONN_STR,
+    ETHNOBOT_V1_URL,
+    PATH_ETHNOBOT_V1_DB
 )
-# Will work as soon as Ari is finished
-# from plantgraph5.manager import manager, models
-# from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
+from plantgraph5.manager.importer import DBImporter
+from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
 from plantgraph5.go_terms import turtle as go_terms_turtle
 
 from biokb_chebi.db import models as biokb_chebi_models
@@ -155,3 +156,17 @@ async def query_chebi_compounds(
     session: Session = Depends(lambda: get_session("biokb")),
 ):
     return session.execute(select(biokb_chebi_models.Compound).limit(limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v1/download", tags=["Ethnobot V1"])
+async def download_ethnobot_v1_data():
+    """Endpoint to download the ethnobotanical data from the Ethnobot V1 database into the data folder, and extract the database into the db folder. The database is available as a database file directly, so we don't need to import anything"""
+    dbi = DBImporter()
+    try:
+        dbi._download(ETHNOBOT_V1_URL, PATH_ETHNOBOT_V1_DB, force=False)
+        return {"message": "Ethnobot V1 data downloaded and loaded into the database successfully!"}
+    except Exception as e:
+        logger.error(f"Error downloading and loading Ethnobot V1 data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error downloading and loading Ethnobot V1 data. {e}",
+        ) from e
