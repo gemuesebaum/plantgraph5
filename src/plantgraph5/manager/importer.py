@@ -79,7 +79,7 @@ class DBImporter:
             urllib.request.urlretrieve(url=url, filename=dest)
 
     def _extract_inner_db_to_temp(self, zip_path: Path, inner_db_filename: str, tmp_path: Path, force: bool) -> None:
-            """ Extracts the inner .db file from the given zip and saves it to a temporary path."""
+        """ Extracts the inner .db file from the given zip and saves it to a temporary path."""
         tmp_path.parent.mkdir(parents=True, exist_ok=True)
         if tmp_path.exists() and not force:
             return
@@ -123,9 +123,9 @@ class DBImporter:
 
     def _sqlite_table_names(self, sqlite_path: Path) -> list[str]:
         """ Returns the list of non-system table names in the given SQLite database file.
-         Note: this is used to know which tables to stage to MySQL. It assumes all tables in the .db should be staged.
-         If there are any non-table objects (e.g. views) or if some tables should be excluded, this method would need to be adapted.
-         """
+        Note: this is used to know which tables to stage to MySQL. It assumes all tables in the .db should be staged.
+        If there are any non-table objects (e.g. views) or if some tables should be excluded, this method would need to be adapted.
+        """
         with sqlite3.connect(sqlite_path) as con:
             cur = con.cursor()
             cur.execute(
@@ -136,9 +136,9 @@ class DBImporter:
 
     def _copy_sqlite_table(self, sqlite_path: Path, sqlite_table: str, mysql_table: str, chunksize: int) -> None:
         """ Copies the given table from the SQLite file to MySQL in chunks. Uses pandas for chunked reading and SQLAlchemy for writing.
-         Note: the MySQL table is created if it doesn't exist, and rows are appended if it does exist. 
-         The MySQL table name is expected to be in the format raw_{source}__{table}.
-         If you want a different staging pattern (e.g. different naming, or some transformation), you would need to adapt this method.
+        Note: the MySQL table is created if it doesn't exist, and rows are appended if it does exist. 
+        The MySQL table name is expected to be in the format raw_{source}__{table}.
+        If you want a different staging pattern (e.g. different naming, or some transformation), you would need to adapt this method.
         """
         engine = self.db_manager.get_engine()
         with sqlite3.connect(sqlite_path) as con:
@@ -161,10 +161,10 @@ class DBImporter:
         chunksize: int = 50_000,
         disable_fk_checks: bool = True,
     ) -> Dict[str, int]:
-            """
-            Main method to stage all sources to MySQL. Downloads, extracts, and stages each source in turn.
-            Returns a mapping from source name to number of tables staged for that source.
-            """
+        """
+        Main method to stage all sources to MySQL. Downloads, extracts, and stages each source in turn.
+        Returns a mapping from source name to number of tables staged for that source.
+        """
         self.db_manager.ping()
         extracted = self.download_extract_rename_all(force=force_download)
 
