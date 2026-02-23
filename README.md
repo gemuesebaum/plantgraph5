@@ -42,7 +42,11 @@ flowchart TD
   NEO --> OUT
   MYSQL --> PMA
 ```
-- PlantGraph5 implements a three-stage ETL pipeline to integrate heterogeneous ethnobotanical and biomedical data into a unified knowledge graph. Input data — including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets from sources like COCONUT — is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into a MySQL database (`biokb`) running inside a Podman Compose stack. The BioKB notebook-driven pipeline handles extraction and transformation: ethnobotanical entries are filtered for wound-healing relevance using keyword regex and SpaCy semantic similarity, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle files (`ttls.zip`) using RDFLib. These Turtle exports are then loaded into Neo4j via the `rdflib-neo4j` backend, with a `Resource.uri` uniqueness constraint enforced to prevent duplicates across incremental imports. The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
+  
+
+- Input data, including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets (e.g. COCONUT), is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into MySQL. 
+- Ethnobotanical entries are filtered for wound-healing relevance, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle (`ttls.zip`). These are then loaded into Neo4j via `rdflib-neo4j`, producing the knowledge graph.  
+- The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
 ---
 
 ### Services (Podman Compose Stack)
