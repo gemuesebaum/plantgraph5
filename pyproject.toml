@@ -26,6 +26,7 @@ dependencies = [
     "biokb-coconut",
     "fastapi>=0.129.0",
     "uvicorn>=0.40.0",
+    "pip-system-certs>=5.3",
 ]
 
 
