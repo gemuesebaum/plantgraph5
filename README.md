@@ -12,6 +12,7 @@ PlantGraph5 allows you to:
 3. Export harmonized entities and relations as RDF/Turtle files
 4. Load Turtle triples into a Neo4j knowledge graph for Cypher-based analysis
 5. Explore the graph via Neo4j Browser and phpMyAdmin
+6. Optional FastAPI service for querying Gene Ontology terms and ethnobotanical data, with a configurable database backend.
 
 To provide this, PlantGraph5:
 
@@ -170,6 +171,21 @@ phpMyAdmin is available at http://localhost:8081 for direct database inspection.
 
 
 ---
+### API service (optional)
+
+- PlantGraph5 includes a small FastAPI application that exposes read-only endpoints for selected datasets (e.g. GO terms and ethnobotanical records). By default, the API connects to a local SQLite database used by the BioKB libraries, but this can be overridden by setting the CONNECTION_STR environment variable to any valid SQLAlchemy connection string (e.g. MySQL). The API is optional and independent of the core ETL pipeline.
+
+To use MySQL instead, set the `CONNECTION_STR` environment variable before starting the server:
+
+```bash
+export CONNECTION_STR="mysql+pymysql://user:password@host:port/database"
+```
+
+Or for the Podman Compose stack:
+
+```bash
+export CONNECTION_STR="mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
+```
 
 ## Dependencies
 Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
