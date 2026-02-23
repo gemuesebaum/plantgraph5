@@ -37,16 +37,16 @@ class SourceSpec:
     @property
     def zip_path(self) -> Path:
         """ Local path where the zip file should be downloaded to.
-         Note: the zip file is kept in the db folder, 
-         but the extracted .db is renamed to the canonical name (e.g. "brenda.db") for use by importer and other manager code.
+        Note: the zip file is kept in the db folder, 
+        but the extracted .db is renamed to the canonical name (e.g. "brenda.db") for use by importer and other manager code.
         """
         return PATH_DB_FOLDER / self.zip_filename
 
     @property
     def canonical_db_path(self) -> Path:
-            """ Local path where the extracted .db file should be placed under its canonical name (e.g. "brenda.db").
-            This is the path that DB_REGISTRY should point to for this source.
-            """
+        """ Local path where the extracted .db file should be placed under its canonical name (e.g. "brenda.db").
+        This is the path that DB_REGISTRY should point to for this source.
+        """
         return PATH_DB_FOLDER / self.canonical_db_filename
 
 
