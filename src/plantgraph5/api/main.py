@@ -1,7 +1,9 @@
 import os 
 import logging
+from typing import Any, Generator
 
 import uvicorn
+import secrets
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,12 +15,21 @@ from sqlalchemy.orm import Session, aliased
 
 from plantgraph5.api import schemas 
 from plantgraph5.constants import (
-    MYSQL_CONN_STR
+    MYSQL_CONN_DB,
+    SQLITE_BIOKB_CONN_STR,
+    SQLITE_ETHNOBOT_V1_CONN_STR,
+    SQLITE_ETHNOBOT_CONN_STR
 )
 # Will work as soon as Ari is finished
 # from plantgraph5.manager import manager, models
 # from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
 from plantgraph5.go_terms import turtle as go_terms_turtle
+
+from biokb_chebi.db import models as biokb_chebi_models
+from biokb_ipni.db import models as biokb_ipni_models
+from biokb_coconut.db import models as biokb_coconut_models
+from biokb_taxtree.db import models as biokb_taxtree_models
+from biokb_wcvp.db import models as biokb_wcvp_models
 
 # Configure logging
 logging.basicConfig(
@@ -29,10 +40,15 @@ logger = logging.getLogger(__name__)
 USERNAME = os.environ.get("IPNI_API_USERNAME", "admin")
 PASSWORD = os.environ.get("IPNI_API_PASSWORD", "admin")
 
-def get_engine() -> Engine:
-    conn_url = os.environ.get("CONNECTION_STR", MYSQL_CONN_STR)
-    engine: Engine = create_engine(conn_url)
-    return engine
+def verify_credentials(credentials: HTTPBasicCredentials = Depends(HTTPBasic())):
+    is_correct_username = secrets.compare_digest(credentials.username, USERNAME)
+    is_correct_password = secrets.compare_digest(credentials.password, PASSWORD)
+    if not (is_correct_username and is_correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Basic"},
+        )
 
 app = FastAPI(
     title="PlantGraph API",
@@ -45,13 +61,28 @@ app = FastAPI(
     version="0.1.0"
 )
 
-def get_session():
-    engine: Engine = get_engine()
+# Get Engine will take one of either biokb, ethnobotv1 or ethnobotv2 as an argument, and return an engine connected to the corresponding database.
+def get_engine(database) -> Engine:
+    if database == "biokb":
+        conn_str = os.environ.get("CONNECTION_STR", SQLITE_BIOKB_CONN_STR)
+    elif database == "ethnobotv1":
+        conn_str = os.environ.get("CONNECTION_STR", SQLITE_ETHNOBOT_V1_CONN_STR)
+    elif database == "ethnobot":
+        conn_str = os.environ.get("CONNECTION_STR", SQLITE_ETHNOBOT_CONN_STR)
+    else:
+        conn_str = MYSQL_CONN_DB
+    engine: Engine = create_engine(conn_str)
+    return engine
+
+# Get Session will take one of either biokb, ethnobotv1 or ethnobotv2 as an argument, and return a session connected to the corresponding database.
+def get_session(database):
+    engine: Engine = get_engine(database)
     session = Session(bind=engine)
     try:
-        yield session
+        return session
     finally:
         session.close()
+
 
 
 def run_api(host: str = "127.0.0.1", port: int = 8000) -> None:
@@ -69,34 +100,58 @@ def run_api(host: str = "127.0.0.1", port: int = 8000) -> None:
 async def check_API_health():
     return {"message": "API is healthy, up and running!"}
 
-@app.get(path="/import_data", tags=["Manage API & Database"])
-async def import_data(
-    force_download: bool = Query(
-        False,
-        description=(
-            "Whether to re-download data files even if they already exist,"
-            " ensuring the newest version."
-        ),
-    ),
-    delete_files: bool = Query(
-        False,
-        description=(
-            "Whether to delete the downloaded files"
-            " after importing them into the database."
-        ),
-    ),
+# @app.get(path="/import_data", tags=["Manage API & Database"])
+# async def import_data(
+#     force_download: bool = Query(
+#         False,
+#         description=(
+#             "Whether to re-download data files even if they already exist,"
+#             " ensuring the newest version."
+#         ),
+#     ),
+#     delete_files: bool = Query(
+#         False,
+#         description=(
+#             "Whether to delete the downloaded files"
+#             " after importing them into the database."
+#         ),
+#     ),
+# ) -> dict[str, int]:
+#     """Download data (if it doesnt exist yes or if force_download is set to True) and load it into the database.
+#     """
+#     try:
+#         dbm = manager.DbManager()
+#         result = dbm.import_data(
+#             force_download=force_download, delete_files=delete_files
+#         )
+#     except Exception as e:
+#         logger.error(f"Error importing data: {e}")
+#         raise HTTPException(
+#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+#             detail=f"Error importing data. {e}",
+#         ) from e
+#     return result
+
+@app.get(path="/biokb_chebi/", tags=["BioKB_ChEBI"])
+async def check_biokb_chebi_connection(
+    session: Session = Depends(lambda: get_session("biokb"))
 ) -> dict[str, int]:
-    """Download data (if it doesnt exist yes or if force_download is set to True) and load it into the database.
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on the chebi compounds table.
     """
     try:
-        dbm = manager.DbManager()
-        result = dbm.import_data(
-            force_download=force_download, delete_files=delete_files
-        )
+        result = session.execute(select(func.count()).select_from(biokb_chebi_models.Compound)).scalar() or 0
     except Exception as e:
-        logger.error(f"Error importing data: {e}")
+        logger.error(f"Error connecting to biokb database: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error importing data. {e}",
+            detail=f"Error connecting to biokb database. {e}",
         ) from e
-    return result
+    return {"Chebi Compound Count": result}
+
+@app.get(path="/biokb_chebi_compounds/", tags=["BioKB_ChEBI"])
+async def query_chebi_compounds(
+    limit = Query(10, description="The maximum number of compounds to return."),
+    offset = Query(0, description="The number of compounds to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    return session.execute(select(biokb_chebi_models.Compound).limit(limit).offset(offset)).scalars().all()
