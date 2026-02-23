@@ -36,7 +36,12 @@ def get_engine() -> Engine:
 
 app = FastAPI(
     title="PlantGraph API",
-    description= "API for querying the additional databases in PlantGraph, namely GO Terms and Ethnobotanical data",
+    summary="API for querying the additional databases in PlantGraph, namely GO Terms and Ethnobotanical data.",
+    description= """Note that the default connection string is set to a local SQLite Database - for the biokb libraries, this is located in the user's home directory under .biokb/biokb.db, 
+    the Ethnobot database will be located in this library's data/ folder located in the root of the library's directory. 
+    To use a different database, set the CONNECTION_STR environment variable to a valid SQLAlchemy connection string, e.g. for MySQL: mysql+pymysql://user:password@host:port/database.
+    It is also possible to manually export a valid Connection String in a Python terminal, e.g. by running the following code:
+    export CONNECTION_STR="mysql+pymysql://user:password@host:port/database""",
     version="0.1.0"
 )
 
