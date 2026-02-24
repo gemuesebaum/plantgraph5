@@ -402,7 +402,11 @@ async def search_ethnobot_v2_diseases_with_plants_and_articles(
         "disease": disease_name
     }
     # First, we basically set the statement to select everything and join it with Table in Article to also get the associated article ID
-    stmt = select(ethnobot_v2_models.TableDiseaseTaxon, ethnobot_v2_models.TableInArticle.article_id, ethnobot_v2_models.Article.pmcid, ethnobot_v2_models.Article.doi).select_from(ethnobot_v2_models.TableDiseaseTaxon).join(ethnobot_v2_models.TableInArticle).join(ethnobot_v2_models.Article)
+    stmt = select(
+        ethnobot_v2_models.TableDiseaseTaxon, 
+        ethnobot_v2_models.TableInArticle.id.label("table_id"), 
+        ethnobot_v2_models.Article.pmcid, 
+        ethnobot_v2_models.Article.doi).select_from(ethnobot_v2_models.TableDiseaseTaxon).join(ethnobot_v2_models.TableInArticle).join(ethnobot_v2_models.Article)
 
     if disease_name is not None:
         stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.disease.contains(disease_name))
