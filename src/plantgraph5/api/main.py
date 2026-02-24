@@ -21,13 +21,14 @@ from plantgraph5.constants import (
     PATH_ETHNOBOT_DB,
     PATH_ETHNOBOT_ZIP,
     PATH_DATA_FOLDER,
+    PATH_DB_FOLDER,
     SQLITE_BIOKB_CONN_STR,
     SQLITE_ETHNOBOT_V1_CONN_STR,
     SQLITE_ETHNOBOT_CONN_STR,
     ETHNOBOT_V1_URL,
     PATH_ETHNOBOT_V1_DB
 )
-from plantgraph5.manager.importer import DBImporter
+from plantgraph5.db.importer import DBImporter
 # from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
 from plantgraph5.go_terms import turtle as go_terms_turtle
 
@@ -172,7 +173,7 @@ async def download_ethnobot_v2_data(
             dbi._download(ETHNOBOT_URL, PATH_ETHNOBOT_ZIP, force=force_download)
             # Extract the zip file into the same directory
             with zipfile.ZipFile(PATH_ETHNOBOT_ZIP, 'r') as zip_ref:
-                zip_ref.extractall(PATH_DATA_FOLDER)
+                zip_ref.extractall(PATH_DB_FOLDER)
             # Afterwards, delete the zip file if it was given to the API query (default to True)
             if delete_zip:
                 os.remove(PATH_ETHNOBOT_ZIP)
