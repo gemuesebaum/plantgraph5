@@ -1,26 +1,22 @@
 import os 
 import logging
-from typing import Any, Generator, Tuple, Tuple
+from typing import Tuple
 import zipfile
 
 import uvicorn
 import secrets
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, status
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
-from sqlalchemy import Engine, Select, Select, create_engine, func, or_, select
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy import Engine, Select, create_engine, func, or_, select
+from sqlalchemy.orm import Session
 
-from plantgraph5.api import schemas 
 from plantgraph5.constants import (
     ETHNOBOT_URL,
     MYSQL_CONN_DB,
     PATH_ETHNOBOT_DB,
     PATH_ETHNOBOT_ZIP,
-    PATH_DATA_FOLDER,
     PATH_DB_FOLDER,
     SQLITE_BIOKB_CONN_STR,
     SQLITE_ETHNOBOT_V1_CONN_STR,
@@ -106,11 +102,17 @@ def run_api(host: str = "127.0.0.1", port: int = 8000) -> None:
 
 ### API Endpoints ### 
 
-@app.get(path="/", tags=["Manage API & Database"])
+##############################
+###                        ###
+### Manage API & Databases ### 
+###                        ###
+##############################
+
+@app.get(path="/", tags=["Manage API & Databases"])
 async def check_API_health():
     return {"message": "API is healthy, up and running!"}
 
-@app.get(path="/biokb/check_databases", tags=["Manage API & Database"])
+@app.get(path="/biokb/check_databases", tags=["Manage API & Databases"])
 async def check_biokb_databases():
     """Endpoint to check if the connection to the biokb database is working by running a simple query on each of the tables in the biokb database.
     """
@@ -135,7 +137,7 @@ async def check_biokb_databases():
         "WCVP Plant Count": wcvp_count
     }
 
-@app.get(path="/ethnobot_v1/check_database", tags=["Manage API & Database"])
+@app.get(path="/ethnobot_v1/check_database", tags=["Manage API & Databases"])
 async def check_ethnobot_v1_database():
     """Endpoint to check if the connection to the ethnobot v1 database is working. Should normally return 11507 species"""
     try:
@@ -149,7 +151,7 @@ async def check_ethnobot_v1_database():
         ) from e
     return {"Ethnobot V1 Plant Species Count": count}
 
-@app.get(path="/ethnobot_v2/check_database", tags=["Manage API & Database"])
+@app.get(path="/ethnobot_v2/check_database", tags=["Manage API & Databases"])
 async def check_ethnobot_v2_database():
     """Endpoint to check if the connection to the ethnobot v2 database is working. Should normally return 6695 articles."""
     try:
@@ -162,6 +164,12 @@ async def check_ethnobot_v2_database():
             detail=f"Error connecting to ethnobot v2 database. {e}",
         ) from e
     return {"Ethnobot V2 Article Count": count}
+
+#####################
+###               ###
+### Biokb ChEBI   ### 
+###               ###
+#####################
 
 @app.get(path="/biokb_chebi/", tags=["BioKB_ChEBI"])
 async def check_biokb_chebi_connection(
@@ -179,13 +187,278 @@ async def check_biokb_chebi_connection(
         ) from e
     return {"Chebi Compound Count": result}
 
-@app.get(path="/biokb_chebi_compounds/", tags=["BioKB_ChEBI"])
+@app.get(path="/biokb_chebi/compounds/", tags=["BioKB_ChEBI"])
 async def query_chebi_compounds(
+    compound_id: int | None = Query(default=None, description="The ChEBI ID of the compound to search for."),
+    name: str | None = Query(default=None, description="The name of the compound to search for."),
+    inchi_key: str | None = Query(default=None, description="The InChIKey of the compound to search for."),
+    formula: str | None = Query(default=None, description="The chemical formula of the compound to search for."),
     limit = Query(10, description="The maximum number of compounds to return."),
     offset = Query(0, description="The number of compounds to skip before starting to return results."),
     session: Session = Depends(lambda: get_session("biokb")),
 ):
-    return session.execute(select(biokb_chebi_models.Compound).limit(limit).offset(offset)).scalars().all()
+    
+    # First, we basically set the statement to select relevant tables from all joined relevant tables
+    stmt = select(
+        biokb_chebi_models.Compound.definition,
+        biokb_chebi_models.Compound.name,
+        biokb_chebi_models.Compound.id,
+        biokb_chebi_models.Structure.standard_inchi_key,
+        biokb_chebi_models.ChemicalData.formula
+        ).select_from(
+            biokb_chebi_models.Compound).join(
+                biokb_chebi_models.Name).join(
+                    biokb_chebi_models.Structure).join(
+                        biokb_chebi_models.ChemicalData
+                    )
+
+    # Then we filter the select statement using the given filters (if they are given, of course)
+    if compound_id is not None:
+        stmt = stmt.where(biokb_chebi_models.Compound.id == compound_id)
+    if name is not None:
+        stmt = stmt.where(biokb_chebi_models.Name.name.contains(name))
+    if inchi_key is not None:
+        stmt = stmt.where(biokb_chebi_models.Structure.standard_inchi_key == inchi_key)
+    if formula is not None:
+        stmt = stmt.where(biokb_chebi_models.ChemicalData.formula == formula)
+
+    # Only select distinct compounds, since the joins can create duplicates if a compound has multiple names or structures. We can still return the full compound objects with all their relationships, we just need to add distinct to the query.
+    stmt = stmt.distinct()
+
+    return session.execute(stmt.limit(limit).offset(offset)).mappings().all()
+
+
+#####################
+###               ###
+### Biokb IPNI    ### 
+###               ###
+#####################
+
+
+@app.get(path="/biokb_ipni/", tags=["BioKB_IPNI"])
+async def check_biokb_ipni_connection(
+    session: Session = Depends(lambda: get_session("biokb"))
+) -> dict[str, int]:
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on the ipni plants table.
+    """
+    try:
+        result = session.execute(select(func.count()).select_from(biokb_ipni_models.Name)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to biokb database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to biokb database. {e}",
+        ) from e
+    return {"IPNI Plant Count": result}
+
+@app.get(path="/biokb_ipni/plants/", tags=["BioKB_IPNI"])
+async def query_ipni_plants(
+    ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for."),
+    scientific_name: str | None = Query(default=None, description="The name of the plant to search for."),
+    tax_id: int | None = Query(default=None, description="The (NCBI) taxonomic ID of the plant to search for."),
+    rank: str | None = Query(default=None, description="The taxonomic rank of the plant to search for. Is mostly either gen., spec. or var."),
+    limit = Query(10, description="The maximum number of plants to return."),
+    offset = Query(0, description="The number of plants to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    
+    # First, we basically set the statement to select relevant tables from all joined relevant tables
+    stmt = select(biokb_ipni_models.Name)
+
+    # Then we filter the select statement using the given filters (if they are given, of course)
+    if ipni_id is not None:
+        stmt = stmt.where(biokb_ipni_models.Name.id == ipni_id)
+    if scientific_name is not None:
+        stmt = stmt.where(biokb_ipni_models.Name.scientific_name.contains(scientific_name))
+    if tax_id is not None:
+        stmt = stmt.where(biokb_ipni_models.Name.tax_id == tax_id)
+    if rank is not None:
+        stmt = stmt.where(biokb_ipni_models.Name.rank == rank)
+
+    # Only select distinct compounds, since the joins can create duplicates if a compound has multiple names or structures. We can still return the full compound objects with all their relationships, we just need to add distinct to the query.
+    stmt = stmt.distinct()
+
+    return session.execute(stmt.limit(limit).offset(offset)).mappings().all()
+
+
+#####################
+###               ###
+### Biokb Coconut ### 
+###               ###
+#####################
+
+
+@app.get(path="/biokb_coconut/", tags=["BioKB_Coconut"])
+async def check_biokb_coconut_connection(
+    session: Session = Depends(lambda: get_session("biokb"))
+) -> dict[str, int]:
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on the coconut compounds table.
+    """
+    try:
+        result = session.execute(select(func.count()).select_from(biokb_coconut_models.Compound)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to biokb database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to biokb database. {e}",
+        ) from e
+    return {"Coconut Compound Count": result}
+
+
+@app.get(path="/biokb_coconut/compounds/", tags=["BioKB_Coconut"])
+async def query_coconut_compounds(
+    coconut_identifier: str | None = Query(default=None, description="The Coconut Identifier of the compound to search for."),
+    canonical_smiles: str | None = Query(default=None, description="The canonical SMILES of the compound to search for."),
+    standard_inchi_key: str | None = Query(default=None, description="The standard InChIKey of the compound to search for."),
+    name: str | None = Query(default=None, description="The name of the compound to search for."),
+    formula: str | None = Query(default=None, description="The chemical formula of the compound to search for."),
+    limit = Query(10, description="The maximum number of plants to return."),
+    offset = Query(0, description="The number of plants to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    
+    # Define the possible filters to search by
+    filters = {
+        "coconut_identifier": coconut_identifier,
+        "canonical_smiles": canonical_smiles,
+        "standard_inchi_key": standard_inchi_key,
+        "name": name,
+        "molecular_formula": formula
+    }
+    # First, we basically set the statement to select everything
+    stmt = select(biokb_coconut_models.Compound)
+    # And then we filter the select statement using the given filters (if they are given, of course)
+    for key, value in filters.items():
+        if value is not None:
+            stmt: Select[Tuple[biokb_coconut_models.Compound]] = stmt.where(getattr(biokb_coconut_models.Compound, key) == value)
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+
+#####################
+###               ###
+### Biokb TaxTree ### 
+###               ###
+#####################
+
+
+@app.get(path="/biokb_taxtree/", tags=["BioKB_TaxTree"])
+async def check_biokb_taxtree_connection(
+    session: Session = Depends(lambda: get_session("biokb"))
+) -> dict[str, int]:
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on the taxtree table.
+    """
+    try:
+        result = session.execute(select(func.count()).select_from(biokb_taxtree_models.Name)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to biokb database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to biokb database. {e}",
+        ) from e
+    return {"TaxTree Species/Taxons Count": result}
+
+
+@app.get(path="/biokb_taxtree/taxons/", tags=["BioKB_TaxTree"])
+async def query_biokb_taxtree_taxons(
+    tax_id: int | None = Query(default=None, description="The (NCBI) taxonomic ID of the taxon to search for."),
+    name: str | None = Query(default=None, description="The scientific or common name of the taxon to search for. This will search for names that contain the given query string, so it can be used for partial matches."),
+    limit = Query(10, description="The maximum number of plants to return."),
+    offset = Query(0, description="The number of plants to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    """Endpoint to query the taxons in the biokb taxtree table using either the taxonomic ID or the scientific/common name of the taxon.
+    """
+    stmt = select(biokb_taxtree_models.Name)
+    if tax_id is not None:
+        stmt = stmt.where(biokb_taxtree_models.Name.tax_id == tax_id)
+    if name is not None:
+        stmt = stmt.where(biokb_taxtree_models.Name.name_txt.contains(name))
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+#####################
+###               ###
+### Biokb WCVP    ### 
+###               ###
+#####################
+
+
+@app.get(path="/biokb_wcvp/", tags=["BioKB_WCVP"])
+async def check_biokb_wcvp_connection(
+    session: Session = Depends(lambda: get_session("biokb"))
+) -> dict[str, int]:
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on the wcvp plants table.
+    """
+    try:
+        result = session.execute(select(func.count()).select_from(biokb_wcvp_models.Plant)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to biokb database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to biokb database. {e}",
+        ) from e
+    return {"WCVP Plant Count": result}
+
+@app.get(path="/biokb_wcvp/plants/", tags=["BioKB_WCVP"])
+async def query_biokb_wcvp_plants(
+    plant_id: int | None = Query(default=None, description="The WCVP ID of the plant to search for."),
+    ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for."),
+    tax_id: int | None = Query(default=None, description="The (NCBI) taxonomic ID of the plant to search for."),
+    scientific_name: str | None = Query(default=None, description="The scientific name of the plant to search for."),
+    geographic_area: str | None = Query(default=None, description="The geographic area where the plant is found to search for. This will search for geographic areas that contain the given query string, so it can be used for partial matches."),
+    limit = Query(10, description="The maximum number of plants to return."),
+    offset = Query(0, description="The number of plants to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    """Endpoint to query the plants in the biokb wcvp table using either the WCVP ID, IPNI ID, taxonomic ID, scientific name or geographic area of the plant."""
+    stmt = select(biokb_wcvp_models.Plant)
+    if plant_id is not None:
+        stmt = stmt.where(biokb_wcvp_models.Plant.plant_name_id == plant_id)
+    if ipni_id is not None:
+        stmt = stmt.where(biokb_wcvp_models.Plant.ipni_id == ipni_id)
+    if tax_id is not None:
+        stmt = stmt.where(biokb_wcvp_models.Plant.tax_id == tax_id)
+    if scientific_name is not None:
+        stmt = stmt.where(biokb_wcvp_models.Plant.taxon_name.contains(scientific_name))
+    if geographic_area is not None:
+        stmt = stmt.where(biokb_wcvp_models.Plant.geographic_area.contains(geographic_area))
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+@app.get(path="/biokb_wcvp/plants_by_location", tags=["BioKB_WCVP"])
+async def query_biokb_wcvp_plants_by_location(
+    code_l1: str | None = Query(default=None, description="The level 1 geographic code (e.g. continent) to search for. For Europe, this would be 1."),
+    code_l2: str | None = Query(default=None, description="The level 2 geographic code (e.g. sub-contintenal regions) to search for. For Eastern Europe, this would be 14."),
+    code_l3: str | None = Query(default=None, description="The level 3 geographic code (e.g. 'botanical countries') to search for. For Germany, this would be GER"),
+    limit = Query(10, description="The maximum number of plants to return."),
+    offset = Query(0, description="The number of plants to skip before starting to return results."),
+    session: Session = Depends(lambda: get_session("biokb")),
+):
+    """Endpoint to query the plants in the biokb wcvp table by geographic location."""
+    stmt = select(
+        biokb_wcvp_models.Plant.tax_id,
+        biokb_wcvp_models.Plant.taxon_name,
+        biokb_wcvp_models.Plant.geographic_area,
+        biokb_wcvp_models.Plant.ipni_id,
+        biokb_wcvp_models.Plant.plant_name_id,
+        biokb_wcvp_models.Plant.powo_id,
+        biokb_wcvp_models.Location.code_l1,
+        biokb_wcvp_models.Location.code_l2,
+        biokb_wcvp_models.Location.code_l3,
+        biokb_wcvp_models.Location.location_doubtful).select_from(
+            biokb_wcvp_models.Location).join(
+                biokb_wcvp_models.Plant)
+    if code_l1 is not None:
+        stmt = stmt.where(biokb_wcvp_models.Location.code_l1 == code_l1)
+    if code_l2 is not None:
+        stmt = stmt.where(biokb_wcvp_models.Location.code_l2 == code_l2)
+    if code_l3 is not None:
+        stmt = stmt.where(biokb_wcvp_models.Location.code_l3 == code_l3)
+    return session.execute(stmt.limit(limit).offset(offset)).mappings().all()
+
+#####################
+###               ###
+### Ethnobot V1   ### 
+###               ###
+#####################
 
 @app.get(path="/ethnobot_v1/download", tags=["Ethnobot V1"])
 async def download_ethnobot_v1_data(
@@ -207,6 +480,14 @@ async def download_ethnobot_v1_data(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error downloading and loading Ethnobot V1 data. {e}",
         ) from e
+
+
+#####################
+###               ###
+### Ethnobot V2   ### 
+###               ###
+#####################
+
 
 @app.get(path="/ethnobot_v2/download", tags=["Ethnobot V2"])
 async def download_ethnobot_v2_data(
@@ -360,12 +641,13 @@ async def search_ethnobot_v2_plants_with_tables_and_diseases(
         stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.ipni.contains(ipni_id))
     
     # # Select only Article ID and table ID columns to avoid overly long html outputs (important to use maintain_column_froms to not remove the column names)
-    filtered_stmt: Select[Tuple[int, str, str, str, int]] = stmt.with_only_columns(ethnobot_v2_models.TableDiseaseTaxon.table_id, 
-                                                                    ethnobot_v2_models.TableDiseaseTaxon.taxon,
-                                                                    ethnobot_v2_models.TableDiseaseTaxon.ipni,
-                                                                    ethnobot_v2_models.TableDiseaseTaxon.disease,
-                                                                    ethnobot_v2_models.TableInArticle.article_id,
-                                                                    maintain_column_froms=True)
+    filtered_stmt: Select[Tuple[int, str, str, str, int]] = stmt.with_only_columns(
+        ethnobot_v2_models.TableDiseaseTaxon.table_id, 
+        ethnobot_v2_models.TableDiseaseTaxon.taxon,
+        ethnobot_v2_models.TableDiseaseTaxon.ipni,
+        ethnobot_v2_models.TableDiseaseTaxon.disease,
+        ethnobot_v2_models.TableInArticle.article_id,
+        maintain_column_froms=True)
 
     # # Use distinct to avoid duplicate TableInArticle rows when multiple diseases match
     filtered_stmt = filtered_stmt.distinct()
