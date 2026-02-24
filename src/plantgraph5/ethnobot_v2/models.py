@@ -55,15 +55,14 @@ class TableDiseaseTaxon(Base):
 
     __tablename__ = "table_disease_taxon"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    table_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    index: Mapped[int] = mapped_column(primary_key=True)
     taxon: Mapped[str] = mapped_column(String(512), nullable=False)
     disease: Mapped[str] = mapped_column(String(512), nullable=False)
     table_id: Mapped[int] = mapped_column(ForeignKey("table_in_article.id"), nullable=False)
     ipni: Mapped[str] = mapped_column(String(512), nullable=True)
 
     def __repr__(self) -> str:
-        return f"<TableDiseaseTaxon(id={self.id}, disease='{self.disease}', taxon='{self.taxon}', ipni='{self.ipni}')>"
+        return f"<TableDiseaseTaxon(index={self.index}, disease='{self.disease}', taxon='{self.taxon}', ipni='{self.ipni}')>"
 
 class TableInArticle(Base):
     """
@@ -80,8 +79,12 @@ class TableInArticle(Base):
 
     # Since we don't want associationt ables and keep it as simple as possible, this is the simplest way to get the plants associated with a table, by going through the diseases and taxons in that table.
     @property
-    def plants(self) -> list[str]:
+    def plant_names(self) -> list[str]:
         return [d.taxon for d in self.diseases]
+    
+    @property
+    def ipni_ids(self) -> list[str]:
+        return [d.ipni for d in self.diseases if d.ipni is not None]
 
     def __repr__(self) -> str:
         return f"<TableInArticle(id={self.id}, html='{self.html}', article_id={self.article_id})>"
