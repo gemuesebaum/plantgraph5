@@ -20,6 +20,13 @@ MYSQL_CONN_STR_NO_FK = (
     MYSQL_CONN_STR+"?init_command=SET+SESSION+FOREIGN_KEY_CHECKS=0"
 )
 
+# Note: this importer is designed for the specific structure of the biokb db zips, 
+# which contain a single .db file with a name like {source}_biokb.db. 
+# It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
+OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
+
+
+
 MYSQL_CONTAINER = "mysql"
 MYSQL_ROOT_PASSWORD = "root_passwd"
 
@@ -38,18 +45,15 @@ PATH_DOCKER_COMPOSE: Path = PATH_PROJECT_ROOT / "docker-compose.yml"
 
 PATH_GO_FILE: Path = PATH_DATA_FOLDER / "go.obo"
 
-
 PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
-PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
-PATH_ETHNOBOT_V1_DB: Path = PATH_DATA_FOLDER / "ethnobot_v1.db"
-SQLITE_ETHNOBOT_V1_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_V1_DB)
+PATH_DB_FOLDER = PATH_PROJECT_ROOT / "dbs"
+PATH_ETHNOBOT_V1_DB: Path = PATH_DB_FOLDER / "ethnobot_v1.db"
 
 
 PATH_ETHNOBOT_ZIP: Path = PATH_DATA_FOLDER / "prog_lab2.zip"
-PATH_ETHNOBOT_DB: Path = PATH_DATA_FOLDER / "prog_lab2.db"
-SQLITE_ETHNOBOT_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_DB)
+PATH_ETHNOBOT_DB: Path = PATH_DB_FOLDER / "prog_lab2.db"
 
     
 PATH_TURTLES_FOLDER: Path = PATH_PROJECT_ROOT / "turtles"
