@@ -336,7 +336,7 @@ async def search_ethnobot_v2_diseases(
 
     return session.execute(stmt.limit(limit=limit).offset(offset)).scalars().all()
 
-@app.get(path="/ethnobot_v2/diseases/with_plants_and_articles", tags=["Ethnobot V2"])
+@app.get(path="/ethnobot_v2/diseases/with_plants_and_articles/", tags=["Ethnobot V2"])
 async def search_ethnobot_v2_diseases_with_plants_and_articles(
     session: Session = Depends(lambda: get_session("ethnobot_v2")),
     disease_name: str | None = Query(default=None, description="The name of the disease to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
