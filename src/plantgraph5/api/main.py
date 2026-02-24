@@ -106,37 +106,6 @@ def run_api(host: str = "127.0.0.1", port: int = 8000) -> None:
 async def check_API_health():
     return {"message": "API is healthy, up and running!"}
 
-# @app.get(path="/import_data", tags=["Manage API & Database"])
-# async def import_data(
-#     force_download: bool = Query(
-#         False,
-#         description=(
-#             "Whether to re-download data files even if they already exist,"
-#             " ensuring the newest version."
-#         ),
-#     ),
-#     delete_files: bool = Query(
-#         False,
-#         description=(
-#             "Whether to delete the downloaded files"
-#             " after importing them into the database."
-#         ),
-#     ),
-# ) -> dict[str, int]:
-#     """Download data (if it doesnt exist yes or if force_download is set to True) and load it into the database.
-#     """
-#     try:
-#         dbm = manager.DbManager()
-#         result = dbm.import_data(
-#             force_download=force_download, delete_files=delete_files
-#         )
-#     except Exception as e:
-#         logger.error(f"Error importing data: {e}")
-#         raise HTTPException(
-#             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-#             detail=f"Error importing data. {e}",
-#         ) from e
-#     return result
 
 @app.get(path="/biokb_chebi/", tags=["BioKB_ChEBI"])
 async def check_biokb_chebi_connection(
