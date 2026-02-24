@@ -1,6 +1,7 @@
 import os 
 import logging
 from typing import Any, Generator
+import zipfile
 
 import uvicorn
 import secrets
@@ -15,7 +16,11 @@ from sqlalchemy.orm import Session, aliased
 
 from plantgraph5.api import schemas 
 from plantgraph5.constants import (
+    ETHNOBOT_URL,
     MYSQL_CONN_DB,
+    PATH_ETHNOBOT_DB,
+    PATH_ETHNOBOT_ZIP,
+    PATH_DATA_FOLDER,
     SQLITE_BIOKB_CONN_STR,
     SQLITE_ETHNOBOT_V1_CONN_STR,
     SQLITE_ETHNOBOT_CONN_STR,
@@ -23,7 +28,7 @@ from plantgraph5.constants import (
     PATH_ETHNOBOT_V1_DB
 )
 from plantgraph5.manager.importer import DBImporter
-from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
+# from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
 from plantgraph5.go_terms import turtle as go_terms_turtle
 
 from biokb_chebi.db import models as biokb_chebi_models
@@ -158,15 +163,54 @@ async def query_chebi_compounds(
     return session.execute(select(biokb_chebi_models.Compound).limit(limit).offset(offset)).scalars().all()
 
 @app.get(path="/ethnobot_v1/download", tags=["Ethnobot V1"])
-async def download_ethnobot_v1_data():
-    """Endpoint to download the ethnobotanical data from the Ethnobot V1 database into the data folder, and extract the database into the db folder. The database is available as a database file directly, so we don't need to import anything"""
+async def download_ethnobot_v1_data(
+    force_download: bool = Query(default=False, description="Whether to re-download the data file even if it already exists, ensuring the newest version."),
+
+):
+    """Endpoint to download the ethnobotanical data from the Ethnobot V1 database into the data folder, and extract the database into the db folder. 
+    
+    The database is available as a database file directly, so we don't need to import anything"""
     dbi = DBImporter()
     try:
-        dbi._download(ETHNOBOT_V1_URL, PATH_ETHNOBOT_V1_DB, force=False)
-        return {"message": "Ethnobot V1 data downloaded and loaded into the database successfully!"}
+        if not force_download and os.path.exists(PATH_ETHNOBOT_V1_DB):
+            return {"message": "Ethnobot V1 database file already exists. Set force=True to re-download and overwrite."}
+        dbi._download(ETHNOBOT_V1_URL, PATH_ETHNOBOT_V1_DB, force=force_download)
+        return {"message": "Ethnobot V1 data in SQLITE database format downloaded successfully!"}
     except Exception as e:
         logger.error(f"Error downloading and loading Ethnobot V1 data: {e}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error downloading and loading Ethnobot V1 data. {e}",
+        ) from e
+
+@app.get(path="/ethnobot_v2/download", tags=["Ethnobot V2"])
+async def download_ethnobot_v2_data(
+    force_download: bool = Query(default=False, description="Whether to re-download the data file even if it already exists, ensuring the newest version."),
+    delete_zip: bool = Query(default=True, description="Whether to delete the downloaded zip file after extracting the database file from it.")
+):
+    """Endpoint to download the ethnobotanical data from the Ethnobot V2 database into the data folder, and extract the database into the db folder
+    
+    The database is available as a zip file, so we need to download the zip file, extract the database file from it, and then optionally delete the zip file after extraction (default to True) to save space.
+    
+    Note that the database file represents the second version of the ethnobot database, but is called prog_lab2.db"""
+    dbi = DBImporter()
+    try:
+        if not force_download and os.path.exists(PATH_ETHNOBOT_DB):
+            return {"message": "Ethnobot V2 database file already exists. Set force=True to re-download and overwrite."}
+        else:
+            # Download the zip file
+            print("Downloading Ethnobot V2 data...")
+            dbi._download(ETHNOBOT_URL, PATH_ETHNOBOT_ZIP, force=force_download)
+            # Extract the zip file into the same directory
+            with zipfile.ZipFile(PATH_ETHNOBOT_ZIP, 'r') as zip_ref:
+                zip_ref.extractall(PATH_DATA_FOLDER)
+            # Afterwards, delete the zip file if it was given to the API query (default to True)
+            if delete_zip:
+                os.remove(PATH_ETHNOBOT_ZIP)
+            return {"message": "Ethnobot V2 data in SQLITE database format downloaded successfully!"}
+    except Exception as e:
+        logger.error(f"Error downloading and loading Ethnobot V2 data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error downloading and loading Ethnobot V2 data. {e}",
         ) from e
