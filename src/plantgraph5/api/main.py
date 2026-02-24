@@ -288,8 +288,8 @@ async def search_ethnobot_v2_plants(
 
     return session.execute(stmt.limit(limit=limit).offset(offset)).scalars().all()
 
-@app.get(path="/ethnobot_v2/plants_in_tables/", tags=["Ethnobot V2"])
-async def search_ethnobot_v2_plants_in_tables_with_diseases(
+@app.get(path="/ethnobot_v2/plants/with_tables_and_diseases/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_plants_with_tables_and_diseases(
     session: Session = Depends(lambda: get_session("ethnobot_v2")),
     plant_name: str | None = Query(default=None, description="The name of the plant to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
     ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for. Note that this searched for IPNI IDs that are contained in the database, so it can also return results for non-exact matches, e.g. if the given IPNI ID is a substring of the IPNI ID in the database. (example: searching for '92939-1' will also return '292939-1')"),
