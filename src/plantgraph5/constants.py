@@ -66,7 +66,7 @@ AUTH_NEO4J = ("neo4j","neo4j_password")
 URI_NEO4J = "bolt://localhost:7687"
 
 
-MYSQL_CONN_DB: str = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
+MYSQL_CONN_DB: str = "mysql+pymysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
 
 
 DB_NAMES_WORKING: list[str] = ["chebi", "coconut", "ipni", "taxtree"]
@@ -102,4 +102,4 @@ if not PATH_DATA_FOLDER.exists():
 if not PATH_TURTLES_FOLDER.exists():
     PATH_TURTLES_FOLDER.mkdir(parents=True, exist_ok=True)
 if not PATH_DB_FOLDER.exists():
-   PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
+    PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
