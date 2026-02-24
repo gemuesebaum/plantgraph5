@@ -222,5 +222,6 @@ turtles/
 
 #*.db
 data/
+dbs/
 #db/
 

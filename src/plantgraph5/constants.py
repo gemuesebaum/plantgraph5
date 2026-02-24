@@ -44,17 +44,15 @@ PATH_DOCKER_COMPOSE: Path = PATH_PROJECT_ROOT / "docker-compose.yml"
 
 PATH_GO_FILE: Path = PATH_DATA_FOLDER / "go.obo"
 
-
 PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
-PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
-PATH_ETHNOBOT_V1_DB: Path = PATH_DATA_FOLDER / "ethnobot_v1.db"
-
+PATH_DB_FOLDER = PATH_PROJECT_ROOT / "dbs"
+PATH_ETHNOBOT_V1_DB: Path = PATH_DB_FOLDER / "ethnobot_v1.db"
 
 
 PATH_ETHNOBOT_ZIP: Path = PATH_DATA_FOLDER / "prog_lab2.zip"
-PATH_ETHNOBOT_DB: Path = PATH_DATA_FOLDER / "prog_lab2.db"
+PATH_ETHNOBOT_DB: Path = PATH_DB_FOLDER / "prog_lab2.db"
 
     
 PATH_TURTLES_FOLDER: Path = PATH_PROJECT_ROOT / "turtles"
