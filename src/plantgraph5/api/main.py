@@ -110,6 +110,58 @@ def run_api(host: str = "127.0.0.1", port: int = 8000) -> None:
 async def check_API_health():
     return {"message": "API is healthy, up and running!"}
 
+@app.get(path="/biokb/check_databases", tags=["Manage API & Database"])
+async def check_biokb_databases():
+    """Endpoint to check if the connection to the biokb database is working by running a simple query on each of the tables in the biokb database.
+    """
+    try:
+        session = get_session("biokb")
+        chebi_count = session.execute(select(func.count()).select_from(biokb_chebi_models.Compound)).scalar() or 0
+        ipni_count = session.execute(select(func.count()).select_from(biokb_ipni_models.Name)).scalar() or 0
+        coconut_count = session.execute(select(func.count()).select_from(biokb_coconut_models.Compound)).scalar() or 0
+        taxtree_count = session.execute(select(func.count()).select_from(biokb_taxtree_models.Name)).scalar() or 0
+        wcvp_count = session.execute(select(func.count()).select_from(biokb_wcvp_models.Plant)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to biokb database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to biokb database. {e}",
+        ) from e
+    return {
+        "Chebi Compound Count": chebi_count,
+        "IPNI Plant Count": ipni_count,
+        "Coconut Compound Count": coconut_count,
+        "Taxtree Taxon Count": taxtree_count,
+        "WCVP Plant Count": wcvp_count
+    }
+
+@app.get(path="/ethnobot_v1/check_database", tags=["Manage API & Database"])
+async def check_ethnobot_v1_database():
+    """Endpoint to check if the connection to the ethnobot v1 database is working. Should normally return 11507 species"""
+    try:
+        session = get_session("ethnobot_v1")
+        count = session.execute(select(func.count()).select_from(ethnobot_v1_models.Species)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to ethnobot v1 database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to ethnobot v1 database. {e}",
+        ) from e
+    return {"Ethnobot V1 Plant Species Count": count}
+
+@app.get(path="/ethnobot_v2/check_database", tags=["Manage API & Database"])
+async def check_ethnobot_v2_database():
+    """Endpoint to check if the connection to the ethnobot v2 database is working. Should normally return 6695 articles."""
+    try:
+        session = get_session("ethnobot_v2")
+        count = session.execute(select(func.count()).select_from(ethnobot_v2_models.Article)).scalar() or 0
+    except Exception as e:
+        logger.error(f"Error connecting to ethnobot v2 database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error connecting to ethnobot v2 database. {e}",
+        ) from e
+    return {"Ethnobot V2 Article Count": count}
 
 @app.get(path="/biokb_chebi/", tags=["BioKB_ChEBI"])
 async def check_biokb_chebi_connection(
