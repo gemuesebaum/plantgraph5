@@ -1,6 +1,6 @@
 import os 
 import logging
-from typing import Any, Generator
+from typing import Any, Generator, Tuple, Tuple
 import zipfile
 
 import uvicorn
@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
-from sqlalchemy import Engine, create_engine, func, or_, select
+from sqlalchemy import Engine, Select, Select, create_engine, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
 from plantgraph5.api import schemas 
@@ -37,6 +37,9 @@ from biokb_ipni.db import models as biokb_ipni_models
 from biokb_coconut.db import models as biokb_coconut_models
 from biokb_taxtree.db import models as biokb_taxtree_models
 from biokb_wcvp.db import models as biokb_wcvp_models
+
+from plantgraph5.ethnobot_v1 import models as ethnobot_v1_models
+from plantgraph5.ethnobot_v2 import models as ethnobot_v2_models
 
 # Configure logging
 logging.basicConfig(
@@ -72,9 +75,9 @@ app = FastAPI(
 def get_engine(database) -> Engine:
     if database == "biokb":
         conn_str = os.environ.get("CONNECTION_STR", SQLITE_BIOKB_CONN_STR)
-    elif database == "ethnobotv1":
+    elif database == "ethnobot_v1":
         conn_str = os.environ.get("CONNECTION_STR", SQLITE_ETHNOBOT_V1_CONN_STR)
-    elif database == "ethnobot":
+    elif database == "ethnobot_v2":
         conn_str = os.environ.get("CONNECTION_STR", SQLITE_ETHNOBOT_CONN_STR)
     else:
         conn_str = MYSQL_CONN_DB
@@ -184,3 +187,172 @@ async def download_ethnobot_v2_data(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error downloading and loading Ethnobot V2 data. {e}",
         ) from e
+    
+@app.get(path="/ethnobot_v2/articles/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_articles(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    pmcid: int | None = Query(default=None, description="The PubMed Central ID (PMCID) of the article to search for."),
+    pmid: int | None = Query(default=None, description="The PubMed ID (PMID) of the article to search for."),
+    doi: str | None = Query(default=None, description="The DOI of the article to search for."),
+    journal_id: int | None = Query(default=None, description="The journal ID of the article to search for."),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+
+):
+    
+    # Define the possible filters to search by (excluded the abstract and title for now since they are tedious to input, not indexed and would require a full table scan)
+    filters = {
+        "pmcid": pmcid,
+        "pmid": pmid,
+        "doi": doi,
+        "journal_id": journal_id
+    }
+    # First, we basically set the statement to select everything
+    stmt = select(ethnobot_v2_models.Article)
+    # And then we filter the select statement using the given filters (if they are given, of course)
+    for key, value in filters.items():
+        if value is not None:
+            stmt: Select[Tuple[ethnobot_v2_models.Article]] = stmt.where(getattr(ethnobot_v2_models.Article, key) == value)
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v2/journals/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_journals(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    id: int | None = Query(default=None, description="The ID of the journal to search for."),
+    nlm_ta: str | None = Query(default=None, description="The NLM Title Abbreviation of the journal to search for. (see https://www.ncbi.nlm.nih.gov/nlmcatalog/journals for more information)"),
+    limit: int = Query(default=10, description="The maximum number of journals to return."),
+    offset: int = Query(default=0, description="The number of journals to skip before starting to return results."),
+
+):
+    
+    # Define the possible filters to search by (excluded the abstract and title for now since they are tedious to input, not indexed and would require a full table scan)
+    filters = {
+        "id": id,
+        "nlm_ta": nlm_ta
+    }
+    # First, we basically set the statement to select everything
+    stmt = select(ethnobot_v2_models.Journal)
+    # And then we filter the select statement using the given filters (if they are given, of course)
+    for key, value in filters.items():
+        if value is not None:
+            stmt: Select[Tuple[ethnobot_v2_models.Journal]] = stmt.where(getattr(ethnobot_v2_models.Journal, key) == value)
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v2/tables/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_tables(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    table_id: int | None = Query(default=None, description="The ID of the table to search for."),
+    pmcid: int | None = Query(default=None, description="The PubMed Central ID (PMCID) of the article to search for."),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+
+):
+    
+    # Define the possible filters to search by (excluded the abstract and title for now since they are tedious to input, not indexed and would require a full table scan)
+    filters = {
+        "id": table_id,
+        "article_id": pmcid
+    }
+    # First, we basically set the statement to select everything
+    stmt = select(ethnobot_v2_models.TableInArticle)
+    # And then we filter the select statement using the given filters (if they are given, of course)
+    for key, value in filters.items():
+        if value is not None:
+            stmt: Select[Tuple[ethnobot_v2_models.TableInArticle]] = stmt.where(getattr(ethnobot_v2_models.TableInArticle, key) == value)
+    return session.execute(stmt.limit(limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v2/plants/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_plants(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    plant_name: str | None = Query(default=None, description="The name of the plant to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
+    ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for. Note that this searched for IPNI IDs that are contained in the database, so it can also return results for non-exact matches, e.g. if the given IPNI ID is a substring of the IPNI ID in the database. (example: searching for '92939-1' will also return '292939-1')"),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+
+):
+    
+    # Define the possible filters to search by (excluded the abstract and title for now since they are tedious to input, not indexed and would require a full table scan)
+    filters = {
+        "plant_names": plant_name,
+        "ipni_ids": ipni_id
+    }
+    # First, we basically set the statement to select everything
+    stmt = select(ethnobot_v2_models.TableDiseaseTaxon)
+    # And then we filter the select statement using the given filters (if they are given, of course)
+    for key, value in filters.items():
+        if value is not None:
+            if key == "plant_names":
+                stmt: Select[Tuple[ethnobot_v2_models.TableDiseaseTaxon]] = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.taxon.contains(value))
+            elif key == "ipni_ids":
+                stmt: Select[Tuple[ethnobot_v2_models.TableDiseaseTaxon]] = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.ipni.contains(value))
+
+    return session.execute(stmt.limit(limit=limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v2/plants_in_tables/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_plants_in_tables_with_diseases(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    plant_name: str | None = Query(default=None, description="The name of the plant to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
+    ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for. Note that this searched for IPNI IDs that are contained in the database, so it can also return results for non-exact matches, e.g. if the given IPNI ID is a substring of the IPNI ID in the database. (example: searching for '92939-1' will also return '292939-1')"),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+
+):
+    
+    # Start with a select on TableInArticle, joined with TableDiseaseTaxon to query on actual columns
+    stmt = select(ethnobot_v2_models.TableInArticle).join(ethnobot_v2_models.TableDiseaseTaxon)
+    
+    # Filter by plant name or IPNI ID if provided
+    if plant_name is not None:
+        stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.taxon.contains(plant_name))
+    if ipni_id is not None:
+        stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.ipni.contains(ipni_id))
+    
+    # # Select only Article ID and table ID columns to avoid overly long html outputs (important to use maintain_column_froms to not remove the column names)
+    filtered_stmt: Select[Tuple[int, str, str, str, int]] = stmt.with_only_columns(ethnobot_v2_models.TableDiseaseTaxon.table_id, 
+                                                                    ethnobot_v2_models.TableDiseaseTaxon.taxon,
+                                                                    ethnobot_v2_models.TableDiseaseTaxon.ipni,
+                                                                    ethnobot_v2_models.TableDiseaseTaxon.disease,
+                                                                    ethnobot_v2_models.TableInArticle.article_id,
+                                                                    maintain_column_froms=True)
+
+    # # Use distinct to avoid duplicate TableInArticle rows when multiple diseases match
+    filtered_stmt = filtered_stmt.distinct()
+    
+    # We also need to use .mappings() instead of .scalars() here, since the result is not dict-like anymore
+    return session.execute(filtered_stmt.limit(limit).offset(offset)).mappings().all()
+
+@app.get(path="/ethnobot_v2/diseases/", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_diseases(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    disease_name: str | None = Query(default=None, description="The name of the disease to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+):
+
+    stmt = select(ethnobot_v2_models.TableDiseaseTaxon)
+
+    if disease_name is not None:
+        stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.disease.contains(disease_name))
+
+    return session.execute(stmt.limit(limit=limit).offset(offset)).scalars().all()
+
+@app.get(path="/ethnobot_v2/diseases/with_plants_and_articles", tags=["Ethnobot V2"])
+async def search_ethnobot_v2_diseases_with_plants_and_articles(
+    session: Session = Depends(lambda: get_session("ethnobot_v2")),
+    disease_name: str | None = Query(default=None, description="The name of the disease to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
+    limit: int = Query(default=10, description="The maximum number of articles to return."),
+    offset: int = Query(default=0, description="The number of articles to skip before starting to return results."),
+
+):
+    
+    # Define the possible filters to search by (excluded the abstract and title for now since they are tedious to input, not indexed and would require a full table scan)
+    filters = {
+        "disease": disease_name
+    }
+    # First, we basically set the statement to select everything and join it with Table in Article to also get the associated article ID
+    stmt = select(ethnobot_v2_models.TableDiseaseTaxon, ethnobot_v2_models.TableInArticle.article_id, ethnobot_v2_models.Article.pmcid, ethnobot_v2_models.Article.doi).select_from(ethnobot_v2_models.TableDiseaseTaxon).join(ethnobot_v2_models.TableInArticle).join(ethnobot_v2_models.Article)
+
+    if disease_name is not None:
+        stmt = stmt.where(ethnobot_v2_models.TableDiseaseTaxon.disease.contains(disease_name))
+
+    return session.execute(stmt.limit(limit=limit).offset(offset)).mappings().all()
