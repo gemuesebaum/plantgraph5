@@ -497,7 +497,12 @@ async def import_ethnobot_v1_data_to_mysql(
         if not force_import:
             # Check if the data already exists in the MySQL database by running a simple query on the articles table
             with mysql_session.begin():
-                result = mysql_session.execute(select(func.count()).select_from(ethnobot_v1_models.Reference)).scalar() or 0
+                # Try to query the database, if it fails (e.g. because the table doesn't exist yet), we can just ignore the error and proceed with the import
+                try:
+                    result = mysql_session.execute(select(func.count()).select_from(ethnobot_v1_models.Reference)).scalar() or 0
+                except Exception as e:
+                    logger.warning(f"Could not query MySQL database to check for existing data of ethnobot_v1. This is likely because the tables don't exist yet, which is expected if this is the first time importing. Proceeding with import. Error details: {e}")
+                    result = 0
                 if result > 0:
                     return {"message": "Ethnobot V1 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
         # If the data doesn't exist or force_import is True, we proceed with the import
@@ -611,7 +616,12 @@ async def import_ethnobot_v2_data_to_mysql(
         if not force_import:
             # Check if the data already exists in the MySQL database by running a simple query on the articles table
             with mysql_session.begin():
-                result = mysql_session.execute(select(func.count()).select_from(ethnobot_v2_models.Article)).scalar() or 0
+                # Try to query the database, if it fails (e.g. because the table doesn't exist yet), we can just ignore the error and proceed with the import
+                try:
+                    result = mysql_session.execute(select(func.count()).select_from(ethnobot_v2_models.Article)).scalar() or 0
+                except Exception as e:
+                    logger.warning(f"Could not query MySQL database to check for existing data of ethnobot_v2. This is likely because the tables don't exist yet, which is expected if this is the first time importing. Proceeding with import. Error details: {e}")
+                    result = 0
                 if result > 0:
                     return {"message": "Ethnobot V2 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
         # If the data doesn't exist or force_import is True, we proceed with the import
