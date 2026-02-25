@@ -627,8 +627,8 @@ async def import_ethnobot_v2_data_to_mysql(
         # If the data doesn't exist or force_import is True, we proceed with the import
         
         # First, we need to create all tables in the MySQL database according to the Ethnobot V1 models (if they don't already exist) or drop existing ones
-        ethnobot_v1_Base.metadata.drop_all(bind=mysql_session.get_bind())
-        ethnobot_v1_Base.metadata.create_all(bind=mysql_session.get_bind())
+        ethnobot_v2_Base.metadata.drop_all(bind=mysql_session.get_bind())
+        ethnobot_v2_Base.metadata.create_all(bind=mysql_session.get_bind())
 
         # Then, we read all data from the SQLite version of ethnobot_v2
         with ethnobot_v2_session as source_session, mysql_session as target_session, target_session.begin():
