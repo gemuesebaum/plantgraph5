@@ -28,10 +28,15 @@ from plantgraph5.db.importer import DBImporter
 # from plantgraph5.ethnobot_v1 import turtle as ethnobot_v1_turtle
 from plantgraph5.go_terms import turtle as go_terms_turtle
 
+from biokb_chebi import import_data as biokb_chebi_import_data
 from biokb_chebi.db import models as biokb_chebi_models
+from biokb_ipni import import_data as biokb_ipni_import_data
 from biokb_ipni.db import models as biokb_ipni_models
+from biokb_coconut import import_data as biokb_coconut_import_data
 from biokb_coconut.db import models as biokb_coconut_models
+from biokb_taxtree import import_data as biokb_taxtree_import_data
 from biokb_taxtree.db import models as biokb_taxtree_models
+from biokb_wcvp import import_data as biokb_wcvp_import_data
 from biokb_wcvp.db import models as biokb_wcvp_models
 
 from plantgraph5.ethnobot_v1 import models as ethnobot_v1_models
@@ -189,6 +194,22 @@ async def check_biokb_chebi_connection(
         ) from e
     return {"Chebi Compound Count": result}
 
+@app.get(path="/biokb_chebi/import/", tags=["BioKB_ChEBI"])
+async def import_biokb_chebi_data(
+    force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
+    delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
+):
+    """Endpoint to import data into the biokb chebi database."""
+    try:
+        biokb_chebi_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
+    except Exception as e:
+        logger.error(f"Error importing biokb chebi data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing biokb chebi data. {e}",
+        ) from e
+    return {"message": "Successfully imported biokb chebi data."}
+
 @app.get(path="/biokb_chebi/compounds/", tags=["BioKB_ChEBI"])
 async def query_chebi_compounds(
     compound_id: int | None = Query(default=None, description="The ChEBI ID of the compound to search for."),
@@ -253,6 +274,22 @@ async def check_biokb_ipni_connection(
         ) from e
     return {"IPNI Plant Count": result}
 
+@app.get(path="/biokb_ipni/import/", tags=["BioKB_IPNI"])
+async def import_biokb_ipni_data(
+    force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
+    delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
+):
+    """Endpoint to import data into the biokb ipni database."""
+    try:
+        biokb_ipni_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
+    except Exception as e:
+        logger.error(f"Error importing biokb ipni data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing biokb ipni data. {e}",
+        ) from e
+    return {"message": "Successfully imported biokb ipni data."}
+
 @app.get(path="/biokb_ipni/plants/", tags=["BioKB_IPNI"])
 async def query_ipni_plants(
     ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for."),
@@ -305,6 +342,22 @@ async def check_biokb_coconut_connection(
             detail=f"Error connecting to biokb database. {e}",
         ) from e
     return {"Coconut Compound Count": result}
+
+@app.get(path="/biokb_coconut/import/", tags=["BioKB_Coconut"])
+async def import_biokb_coconut_data(
+    force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
+    delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
+):
+    """Endpoint to import data into the biokb coconut database."""
+    try:
+        biokb_coconut_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
+    except Exception as e:
+        logger.error(f"Error importing biokb coconut data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing biokb coconut data. {e}",
+        ) from e
+    return {"message": "Successfully imported biokb coconut data."}
 
 
 @app.get(path="/biokb_coconut/compounds/", tags=["BioKB_Coconut"])
@@ -359,6 +412,21 @@ async def check_biokb_taxtree_connection(
         ) from e
     return {"TaxTree Species/Taxons Count": result}
 
+@app.get(path="/biokb_taxtree/import/", tags=["BioKB_TaxTree"])
+async def import_biokb_taxtree_data(
+    force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
+    delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
+):
+    """Endpoint to import data into the biokb taxtree database."""
+    try:
+        biokb_taxtree_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
+    except Exception as e:
+        logger.error(f"Error importing biokb taxtree data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing biokb taxtree data. {e}",
+        ) from e
+    return {"message": "Successfully imported biokb taxtree data."}
 
 @app.get(path="/biokb_taxtree/taxons/", tags=["BioKB_TaxTree"])
 async def query_biokb_taxtree_taxons(
@@ -399,6 +467,22 @@ async def check_biokb_wcvp_connection(
             detail=f"Error connecting to biokb database. {e}",
         ) from e
     return {"WCVP Plant Count": result}
+
+@app.get(path="/biokb_wcvp/import/", tags=["BioKB_WCVP"])
+async def import_biokb_wcvp_data(
+    force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
+    delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
+):
+    """Endpoint to import data into the biokb wcvp database."""
+    try:
+        biokb_wcvp_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
+    except Exception as e:
+        logger.error(f"Error importing biokb wcvp data: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing biokb wcvp data. {e}",
+        ) from e
+    return {"message": "Successfully imported biokb wcvp data."}
 
 @app.get(path="/biokb_wcvp/plants/", tags=["BioKB_WCVP"])
 async def query_biokb_wcvp_plants(
