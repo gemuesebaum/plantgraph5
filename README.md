@@ -1,4 +1,4 @@
-![plantgraph5](imgs/logo_readme.png)
+![plantgraph5](docs/imgs/logo_readme.png)
 ---
 # Plant Graph 5
 - This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing. It integrates ethnobotanical, metabolomic, taxonomic, and biomedical data from multiple curated sources into a unified Neo4j knowledge graph, linking plants, their secondary metabolites, human protein targets, and wound healing pathways.
