@@ -76,7 +76,7 @@ def get_engine(database) -> Engine:
     elif database == "ethnobot_v2":
         conn_str = os.environ.get("CONNECTION_STR", SQLITE_ETHNOBOT_CONN_STR)
     else:
-        conn_str = MYSQL_CONN_DB
+        conn_str = os.environ.get("CONNECTION_STR", MYSQL_CONN_DB)
     engine: Engine = create_engine(conn_str)
     return engine
 
@@ -480,6 +480,39 @@ async def download_ethnobot_v1_data(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error downloading and loading Ethnobot V1 data. {e}",
         ) from e
+
+@app.get(path="/ethnobot_v1/plants/traditional_usage", tags=["Ethnobot V1"])
+async def get_traditional_usage_of_plants(
+    session: Session = Depends(lambda: get_session("ethnobot_v1")),
+    plant_name: str | None = Query(default=None, description="The name of the plant to search for. Note that this is not necessarily a standardized name, and can contain typos and other errors from the original articles."),
+    limit: int = Query(default=10, description="The maximum number of plants to return."),
+    offset: int = Query(default=0, description="The number of plants to skip before starting to return results."),
+
+):
+    """Endpoint to get the traditional usage of plants in the ethnobot v1 database using the given plant name."""
+    
+    # Since Ethnobot v1 has a very weird structure, we first have to join species with plant_specimen and then via an association table to the traditional uses, which we can then join with the usage_type table to get the actual traditional usage of the plant.
+
+    stmt = select(
+        ethnobot_v1_models.Species.scientific_name,
+        ethnobot_v1_models.TraditionalUsage.usage_term,
+        ethnobot_v1_models.TraditionalUsage.ontology_id,
+        ethnobot_v1_models.UsageType.usage_type,
+    ).select_from(
+        ethnobot_v1_models.Species
+    ).join(
+        ethnobot_v1_models.PlantSpecimen.traditional_usages # PlantSpecimen -> TraditionalUsage (via association table)
+    ).join(
+        ethnobot_v1_models.TraditionalUsage.usage_type # TraditionalUsage -> UsageType (via foreign key relationship)
+    )
+
+    if plant_name is not None:
+        stmt = stmt.where(ethnobot_v1_models.Species.scientific_name.contains(plant_name))
+
+    # Select only distinct rows (can be duplicates due to the joins), but still return all columns
+    stmt = stmt.distinct()
+
+    return session.execute(stmt.limit(limit).offset(offset)).mappings().all()
 
 
 #####################
