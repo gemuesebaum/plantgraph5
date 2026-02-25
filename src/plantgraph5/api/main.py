@@ -501,7 +501,11 @@ async def import_ethnobot_v1_data_to_mysql(
                 if result > 0:
                     return {"message": "Ethnobot V1 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
         # If the data doesn't exist or force_import is True, we proceed with the import
-        # First, we read all data from the SQLite version of ethnobot_v1
+
+        # First, we need to create all tables in the MySQL database according to the Ethnobot V1 models (if they don't already exist) or drop existing ones
+        ethnobot_v1_Base.metadata.drop_all(bind=mysql_session.get_bind())
+        ethnobot_v1_Base.metadata.create_all(bind=mysql_session.get_bind())
+        # Then, we read all data from the SQLite version of ethnobot_v1
         with ethnobot_v1_session as source_session, mysql_session as target_session, target_session.begin():
             for table in ethnobot_v1_Base.metadata.sorted_tables:
                 # We read all data from the source table
@@ -611,7 +615,12 @@ async def import_ethnobot_v2_data_to_mysql(
                 if result > 0:
                     return {"message": "Ethnobot V2 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
         # If the data doesn't exist or force_import is True, we proceed with the import
-        # First, we read all data from the SQLite version of ethnobot_v2
+        
+        # First, we need to create all tables in the MySQL database according to the Ethnobot V1 models (if they don't already exist) or drop existing ones
+        ethnobot_v1_Base.metadata.drop_all(bind=mysql_session.get_bind())
+        ethnobot_v1_Base.metadata.create_all(bind=mysql_session.get_bind())
+
+        # Then, we read all data from the SQLite version of ethnobot_v2
         with ethnobot_v2_session as source_session, mysql_session as target_session, target_session.begin():
             for table in ethnobot_v2_Base.metadata.sorted_tables:
                 # We read all data from the source table
