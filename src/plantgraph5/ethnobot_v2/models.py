@@ -23,7 +23,7 @@ class Article(Base):
     pmid: Mapped[int] = mapped_column(Integer, nullable=True)
     doi: Mapped[str] = mapped_column(String(512), nullable=True)
     title: Mapped[str] = mapped_column(String(512), nullable=True)
-    abstract: Mapped[str] = mapped_column(String(512), nullable=True)
+    abstract: Mapped[str] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
     journal_id: Mapped[int] = mapped_column(ForeignKey("journal.id"), nullable=False)
 
     tables = relationship("TableInArticle", backref="article")
@@ -58,7 +58,7 @@ class TableDiseaseTaxon(Base):
 
     index: Mapped[int] = mapped_column(primary_key=True)
     taxon: Mapped[str] = mapped_column(String(512), nullable=False)
-    disease: Mapped[str] = mapped_column(String(512), nullable=False)
+    disease: Mapped[str] = mapped_column(Text, nullable=False)
     table_id: Mapped[int] = mapped_column(ForeignKey("table_in_article.id"), nullable=False)
     ipni: Mapped[str] = mapped_column(String(512), nullable=True)
 
