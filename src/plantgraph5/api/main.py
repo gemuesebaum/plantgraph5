@@ -35,7 +35,9 @@ from biokb_taxtree.db import models as biokb_taxtree_models
 from biokb_wcvp.db import models as biokb_wcvp_models
 
 from plantgraph5.ethnobot_v1 import models as ethnobot_v1_models
+from plantgraph5.ethnobot_v1.models import Base as ethnobot_v1_Base
 from plantgraph5.ethnobot_v2 import models as ethnobot_v2_models
+from plantgraph5.ethnobot_v2.models import Base as ethnobot_v2_Base
 
 # Configure logging
 logging.basicConfig(
@@ -481,6 +483,42 @@ async def download_ethnobot_v1_data(
             detail=f"Error downloading and loading Ethnobot V1 data. {e}",
         ) from e
 
+@app.get(path="/ethnobot_v1/import_to_mysql", tags=["Ethnobot V1"])
+async def import_ethnobot_v1_data_to_mysql(
+    force_import: bool = Query(default=False, description="Whether to re-import the data into MySQL even if it already exists, ensuring the newest version.")
+    ):
+    """Endpoint to import the ethnobotanical data from the Ethnobot V1 database into a MySQL database. 
+    This will use the MySQL connection string given in the CONNECTION_STR environment variable from the .env file, and will import the data into a database named according to the MYSQL_DATABASE variable in the .env file. 
+    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it."""
+    
+    ethnobot_v1_session = get_session("ethnobot_v1")
+    mysql_session = get_session("mysql")
+    try:
+        if not force_import:
+            # Check if the data already exists in the MySQL database by running a simple query on the articles table
+            with mysql_session.begin():
+                result = mysql_session.execute(select(func.count()).select_from(ethnobot_v1_models.Reference)).scalar() or 0
+                if result > 0:
+                    return {"message": "Ethnobot V1 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
+        # If the data doesn't exist or force_import is True, we proceed with the import
+        # First, we read all data from the SQLite version of ethnobot_v1
+        with ethnobot_v1_session as source_session, mysql_session as target_session, target_session.begin():
+            for table in ethnobot_v1_Base.metadata.sorted_tables:
+                # We read all data from the source table
+                rows = source_session.execute(select(table)).mappings().all()
+                # Convert it to a dictionary format that can be inserted into the target table (so Pylance doesnt complain)
+                rows = [dict(row) for row in rows]
+                # And then we insert all data into the target table
+                if rows:
+                    target_session.execute(table.insert(), rows)
+        return {"message": "Ethnobot V1 data imported into MySQL database successfully!"}
+    except Exception as e:
+        logger.error(f"Error importing Ethnobot V1 data into MySQL database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing Ethnobot V1 data into MySQL database. {e}",
+        ) from e
+
 @app.get(path="/ethnobot_v1/plants/traditional_usage", tags=["Ethnobot V1"])
 async def get_traditional_usage_of_plants(
     session: Session = Depends(lambda: get_session("ethnobot_v1")),
@@ -553,6 +591,44 @@ async def download_ethnobot_v2_data(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error downloading and loading Ethnobot V2 data. {e}",
         ) from e
+
+
+@app.get(path="/ethnobot_v2/import_to_mysql", tags=["Ethnobot V2"])
+async def import_ethnobot_v2_data_to_mysql(
+    force_import: bool = Query(default=False, description="Whether to re-import the data into MySQL even if it already exists, ensuring the newest version.")
+):
+    """Endpoint to import the ethnobotanical data from the Ethnobot V2 database into a MySQL database. 
+    This will use the MySQL connection string given in the CONNECTION_STR environment variable from the .env file, and will import the data into a database named according to the MYSQL_DATABASE variable in the .env file. 
+    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it."""
+    
+    ethnobot_v2_session = get_session("ethnobot_v2")
+    mysql_session = get_session("mysql")
+    try:
+        if not force_import:
+            # Check if the data already exists in the MySQL database by running a simple query on the articles table
+            with mysql_session.begin():
+                result = mysql_session.execute(select(func.count()).select_from(ethnobot_v2_models.Article)).scalar() or 0
+                if result > 0:
+                    return {"message": "Ethnobot V2 data already exists in MySQL database. Set force_import=True to re-import and overwrite."}
+        # If the data doesn't exist or force_import is True, we proceed with the import
+        # First, we read all data from the SQLite version of ethnobot_v2
+        with ethnobot_v2_session as source_session, mysql_session as target_session, target_session.begin():
+            for table in ethnobot_v2_Base.metadata.sorted_tables:
+                # We read all data from the source table
+                rows = source_session.execute(select(table)).mappings().all()
+                # Convert it to a dictionary format that can be inserted into the target table (so Pylance doesnt complain)
+                rows = [dict(row) for row in rows]
+                # And then we insert all data into the target table
+                if rows:
+                    target_session.execute(table.insert(), rows)
+        return {"message": "Ethnobot V2 data imported into MySQL database successfully!"}
+    except Exception as e:
+        logger.error(f"Error importing Ethnobot V2 data into MySQL database: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error importing Ethnobot V2 data into MySQL database. {e}",
+        ) from e
+        
     
 @app.get(path="/ethnobot_v2/articles/", tags=["Ethnobot V2"])
 async def search_ethnobot_v2_articles(
