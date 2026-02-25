@@ -1,5 +1,6 @@
-from sqlalchemy import Boolean, Column, Float, ForeignKey, Integer, String, Table
+from sqlalchemy import Boolean, Column, Float, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.dialects.mysql import MEDIUMTEXT
 
 
 class Base(DeclarativeBase):
@@ -72,7 +73,7 @@ class TableInArticle(Base):
     __tablename__ = "table_in_article"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    html: Mapped[str] = mapped_column(String(512), nullable=True)
+    html: Mapped[str] = mapped_column(Text().with_variant(MEDIUMTEXT, "mysql"), nullable=True)
     article_id: Mapped[int] = mapped_column(ForeignKey("article.pmcid"), nullable=False)
 
     diseases = relationship("TableDiseaseTaxon", backref="table")
