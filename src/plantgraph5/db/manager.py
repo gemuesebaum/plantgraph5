@@ -17,6 +17,7 @@ DB_REGISTRY = {
     "wcvp": PATH_DATA_FOLDER / "wcvp.db",
     "cmaup": PATH_DATA_FOLDER/ "cmaup.db",
     "taxtree": PATH_DATA_FOLDER / "taxtree.db",
+    "go": PATH_DATA_FOLDER / "go_terms.db",
 }
 
 class DBManager:
