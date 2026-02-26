@@ -25,8 +25,6 @@ MYSQL_CONN_STR_NO_FK = (
 # It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
 OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
 
-
-
 MYSQL_CONTAINER = "mysql"
 MYSQL_ROOT_PASSWORD = "root_passwd"
 
@@ -40,10 +38,12 @@ PATH_BIOKB_CHEBI: Path = PATH_BIOKB / "chebi"
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 PATH_DATA_FOLDER: Path = PATH_PROJECT_ROOT / "data"
+PATH_GO_DB: Path = PATH_DATA_FOLDER / "go_terms.db"
 
 PATH_DOCKER_COMPOSE: Path = PATH_PROJECT_ROOT / "docker-compose.yml"
 
 PATH_GO_FILE: Path = PATH_DATA_FOLDER / "go.obo"
+
 
 PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
@@ -66,8 +66,7 @@ AUTH_NEO4J = ("neo4j","neo4j_password")
 URI_NEO4J = "bolt://localhost:7687"
 
 
-MYSQL_CONN_DB: str = "mysql+pymysql://pg5_user:pg5_password@localhost:3306/plantgraph5"
-
+MYSQL_CONN_DB: str = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
 
 
 DB_NAMES_WORKING: list[str] = ["chebi", "coconut", "ipni", "taxtree"]
