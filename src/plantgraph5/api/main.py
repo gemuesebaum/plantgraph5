@@ -53,8 +53,8 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-USERNAME = os.environ.get("IPNI_API_USERNAME", "admin")
-PASSWORD = os.environ.get("IPNI_API_PASSWORD", "admin")
+USERNAME = os.environ.get("API_USERNAME", "admin")
+PASSWORD = os.environ.get("API_PASSWORD", "admin")
 
 def verify_credentials(credentials: HTTPBasicCredentials = Depends(HTTPBasic())):
     is_correct_username = secrets.compare_digest(credentials.username, USERNAME)
@@ -199,6 +199,7 @@ async def check_biokb_chebi_connection(
 
 @app.get(path="/biokb_chebi/import/", tags=["BioKB_ChEBI"])
 async def import_biokb_chebi_data(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
@@ -279,6 +280,7 @@ async def check_biokb_ipni_connection(
 
 @app.get(path="/biokb_ipni/import/", tags=["BioKB_IPNI"])
 async def import_biokb_ipni_data(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
@@ -293,6 +295,12 @@ async def import_biokb_ipni_data(
         ) from e
     return {"message": "Successfully imported biokb ipni data."}
 
+###
+# Quick note about response_model=None:
+# This is done because defining custom Pydantic Return models or schemas would be way out of scope for this project.
+# FastAPI enforces Pydantic response model checking and for any endpoint that queries databases, the type annotation WILL include the SQLAlchemy model, which can not be serialized to a Pydantic response model.
+# Thus, all database query endpoints will include response_model=None.
+###
 @app.get(path="/biokb_ipni/plants/", tags=["BioKB_IPNI"], response_model=None)
 async def query_ipni_plants(
     ipni_id: str | None = Query(default=None, description="The IPNI ID of the plant to search for."),
@@ -348,6 +356,7 @@ async def check_biokb_coconut_connection(
 
 @app.get(path="/biokb_coconut/import/", tags=["BioKB_Coconut"])
 async def import_biokb_coconut_data(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
@@ -417,6 +426,7 @@ async def check_biokb_taxtree_connection(
 
 @app.get(path="/biokb_taxtree/import/", tags=["BioKB_TaxTree"])
 async def import_biokb_taxtree_data(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
@@ -473,6 +483,7 @@ async def check_biokb_wcvp_connection(
 
 @app.get(path="/biokb_wcvp/import/", tags=["BioKB_WCVP"])
 async def import_biokb_wcvp_data(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
@@ -552,7 +563,6 @@ async def query_biokb_wcvp_plants_by_location(
 @app.get(path="/ethnobot_v1/download", tags=["Ethnobot V1"])
 async def download_ethnobot_v1_data(
     force_download: bool = Query(default=False, description="Whether to re-download the data file even if it already exists, ensuring the newest version."),
-
 ) -> dict[str, str]:
     """Endpoint to download the ethnobotanical data from the Ethnobot V1 database into the data folder, and extract the database into the db folder. 
     
@@ -572,6 +582,7 @@ async def download_ethnobot_v1_data(
 
 @app.get(path="/ethnobot_v1/import_to_mysql", tags=["Ethnobot V1"])
 async def import_ethnobot_v1_data_to_mysql(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_import: bool = Query(default=False, description="Whether to re-import the data into MySQL even if it already exists, ensuring the newest version.")
     ) -> dict[str, str]:
     """Endpoint to import the ethnobotanical data from the Ethnobot V1 database into a MySQL database. 
@@ -691,6 +702,7 @@ async def download_ethnobot_v2_data(
 
 @app.get(path="/ethnobot_v2/import_to_mysql", tags=["Ethnobot V2"])
 async def import_ethnobot_v2_data_to_mysql(
+    credentials: HTTPBasicCredentials = Depends(verify_credentials),
     force_import: bool = Query(default=False, description="Whether to re-import the data into MySQL even if it already exists, ensuring the newest version.")
 ) -> dict[str, str]:
     """Endpoint to import the ethnobotanical data from the Ethnobot V2 database into a MySQL database. 
