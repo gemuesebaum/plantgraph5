@@ -203,7 +203,8 @@ async def import_biokb_chebi_data(
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
-    """Endpoint to import data into the biokb chebi database. WARNING: May take an hour to run"""
+    """Endpoint to import data into the biokb chebi database. WARNING: May take an hour to run. 
+    Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     try:
         biokb_chebi_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
     except Exception as e:
@@ -284,7 +285,8 @@ async def import_biokb_ipni_data(
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
-    """Endpoint to import data into the biokb ipni database."""
+    """Endpoint to import data into the biokb ipni database.
+    Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     try:
         biokb_ipni_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
     except Exception as e:
@@ -360,7 +362,8 @@ async def import_biokb_coconut_data(
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
-    """Endpoint to import data into the biokb coconut database."""
+    """Endpoint to import data into the biokb coconut database.
+    Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     try:
         biokb_coconut_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
     except Exception as e:
@@ -430,7 +433,8 @@ async def import_biokb_taxtree_data(
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
-    """Endpoint to import data into the biokb taxtree database."""
+    """Endpoint to import data into the biokb taxtree database.
+    Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     try:
         biokb_taxtree_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
     except Exception as e:
@@ -487,7 +491,8 @@ async def import_biokb_wcvp_data(
     force_download: bool = Query(default=False, description="Whether to force the re-download of the data even if it already exists."),
     delete_files: bool = Query(default=False, description="Whether to delete the downloaded files after importing."),
 ) -> dict[str, str]:
-    """Endpoint to import data into the biokb wcvp database."""
+    """Endpoint to import data into the biokb wcvp database.
+    Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     try:
         biokb_wcvp_import_data(engine=get_engine("biokb"), force_download=force_download, delete_files=delete_files)
     except Exception as e:
@@ -587,7 +592,8 @@ async def import_ethnobot_v1_data_to_mysql(
     ) -> dict[str, str]:
     """Endpoint to import the ethnobotanical data from the Ethnobot V1 database into a MySQL database. 
     This will use the MySQL connection string given in the CONNECTION_STR environment variable from the .env file, and will import the data into a database named according to the MYSQL_DATABASE variable in the .env file. 
-    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it."""
+    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it.
+    Additional Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     
     ethnobot_v1_session: Session = get_session("ethnobot_v1")
     mysql_session: Session = get_session("mysql")
@@ -707,7 +713,8 @@ async def import_ethnobot_v2_data_to_mysql(
 ) -> dict[str, str]:
     """Endpoint to import the ethnobotanical data from the Ethnobot V2 database into a MySQL database. 
     This will use the MySQL connection string given in the CONNECTION_STR environment variable from the .env file, and will import the data into a database named according to the MYSQL_DATABASE variable in the .env file. 
-    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it."""
+    Note that this will require a running MySQL instance and a valid connection string with credentials to connect to it.
+    Additional Note: If there is no custom API Password and username defined in the .env file, the username and password will both be 'admin'"""
     
     ethnobot_v2_session: Session = get_session("ethnobot_v2")
     mysql_session: Session = get_session("mysql")
