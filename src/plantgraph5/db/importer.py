@@ -15,7 +15,7 @@ from sqlalchemy import text
 from plantgraph5.constants import (
     GO_URL,
     OWNCLOUD_DAV_BASE,
-    PATH_DATA_FOLDER,
+    PATH_DB_FOLDER,
     PATH_GO_DB,
     PATH_GO_FILE,
 )
@@ -42,12 +42,12 @@ class SourceSpec:
     @property
     def zip_path(self) -> Path:
         """Local path where the zip file shall be downloaded to."""
-        return PATH_DATA_FOLDER / self.zip_filename
+        return PATH_DB_FOLDER / self.zip_filename
 
     @property
     def canonical_db_path(self) -> Path:
         """Local path where the extracted .db file shall be placed under its canonical name (removing the extra suffix)"""
-        return PATH_DATA_FOLDER / self.canonical_db_filename
+        return PATH_DB_FOLDER / self.canonical_db_filename
 
 
 class DBImporter:
@@ -103,13 +103,13 @@ class DBImporter:
 
         Returns mapping source -> canonical db path.
         """
-        PATH_DATA_FOLDER.mkdir(parents=True, exist_ok=True)
+        PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
 
         out: Dict[str, Path] = {}
         for s in self.SOURCES:
             self._download(s.url, s.zip_path, force=force)
 
-            tmp_db = PATH_DATA_FOLDER / f".__tmp__{s.inner_db_filename}" # temporary path during extraction, to avoid leaving partial files if something goes wrong
+            tmp_db = PATH_DB_FOLDER / f".__tmp__{s.inner_db_filename}" # temporary path during extraction, to avoid leaving partial files if something goes wrong
             self._extract_inner_db_to_temp(s.zip_path, s.inner_db_filename, tmp_db, force=True)
 
             # Atomic replace

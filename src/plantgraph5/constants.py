@@ -38,7 +38,7 @@ PATH_BIOKB_CHEBI: Path = PATH_BIOKB / "chebi"
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 PATH_DATA_FOLDER: Path = PATH_PROJECT_ROOT / "data"
-PATH_GO_DB: Path = PATH_DATA_FOLDER / "go_terms.db"
+PATH_GO_DB: Path = PATH_DB_FOLDER / "go_terms.db"
 
 PATH_DOCKER_COMPOSE: Path = PATH_PROJECT_ROOT / "docker-compose.yml"
 
