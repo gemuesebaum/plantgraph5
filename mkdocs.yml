@@ -61,6 +61,8 @@ nav:
   - Home: index.md
   - Documentation:
     - README: Documentation/README.md
+    - Installation: Documentation/Installation.md    
+    - RESTful API: Documentation/RESTful_API.md
   - Notebooks:
     - Query via BioKb Libraries: notebooks/biokb_query_examples.ipynb
     - Create Turtle files via BioKb Libraries: notebooks/biokb_create_ttls.ipynb
