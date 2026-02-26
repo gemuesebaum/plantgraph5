@@ -51,12 +51,6 @@ markdown_extensions:
   - admonition
   - pymdownx.details
 
-plugins:
-  - search
-  - mkdocs-jupyter:
-      include_source: True
-      execute: False
-
 nav:
   - Home: index.md
   - Documentation:
