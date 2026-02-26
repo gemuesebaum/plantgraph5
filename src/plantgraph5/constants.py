@@ -66,7 +66,7 @@ AUTH_NEO4J = ("neo4j","neo4j_password")
 URI_NEO4J = "bolt://localhost:7687"
 
 
-MYSQL_CONN_DB: str = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
+MYSQL_CONN_DB: str = "mysql+pymysql://pg5_user:pg5_password@localhost:3306/plantgraph5"
 
 
 DB_NAMES_WORKING: list[str] = ["chebi", "coconut", "ipni", "taxtree"]
