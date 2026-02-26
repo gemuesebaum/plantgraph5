@@ -36,3 +36,8 @@ en-core-web-md = { url = "https://github.com/explosion/spacy-models/releases/dow
 [build-system]
 requires = ["uv_build>=0.10.0,<0.11.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+tests = [
+    "pytest>=9.0.2",
+]
