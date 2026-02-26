@@ -17,11 +17,15 @@ dependencies = [
     "en-core-web-md==3.8.0",
     "podman-compose",
     "pronto>=2.7.2",
-    "biokb-chebi>=0.1.4",
-    "biokb-coconut>=0.1.5",
-    "biokb-ipni>=0.1.9",
-    "biokb-taxtree>=0.1.1",
-    "biokb-wcvp>=0.1.0",
+    "rdkit>=2025.9.3",
+    "biokb-taxtree",
+    "biokb-chebi",
+    "biokb-ipni",
+    "biokb-wcvp",
+    "biokb-coconut",
+    "fastapi>=0.129.0",
+    "uvicorn>=0.40.0",
+    "pip-system-certs>=5.3",
 ]
 
 
