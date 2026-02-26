@@ -3,7 +3,7 @@ name = "plantgraph5"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12.3,<3.13"
 dependencies = [
     "biopython",
     "sqlalchemy",
@@ -15,33 +15,24 @@ dependencies = [
     "spacy",
     "tqdm",
     "en-core-web-md==3.8.0",
-    "ipykernel>=7.1.0",
     "podman-compose",
     "pronto>=2.7.2",
-    "rdkit>=2025.9.3",
-    "biokb-taxtree",
-    "biokb-chebi",
-    "biokb-ipni",
-    "biokb-wcvp",
-    "biokb-coconut",
+    "biokb-taxtree @ git+https://github.com/biokb/biokb_taxtree.git",
+    "biokb-chebi @ git+https://github.com/biokb/biokb_chebi.git",
+    "biokb_ipni @ git+https://github.com/biokb/biokb_ipni.git",
+    "biokb-wcvp @ git+https://github.com/biokb/biokb_wcvp.git",
+    "biokb-coconut @ git+https://github.com/biokb/biokb_coconut.git",
     "fastapi>=0.129.0",
     "uvicorn>=0.40.0",
+    "pip-system-certs>=5.3",
+    "mkdocs-jupyter>=0.25.1",
+    "mkdocs-material>=9.6.22",
 ]
 
 
 [tool.uv.sources]
 en-core-web-md = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_md-3.8.0/en_core_web_md-3.8.0-py3-none-any.whl" }
-biokb-taxtree = { git = "https://github.com/biokb/biokb_taxtree" }
-biokb-chebi = { git = "https://github.com/biokb/biokb_chebi" }
-biokb-ipni = { git = "https://github.com/biokb/biokb_ipni" }
-biokb-wcvp = { git = "https://github.com/biokb/biokb_wcvp" }
-biokb-coconut = { git = "https://github.com/biokb/biokb_coconut" }
 
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[dependency-groups]
-dev = [
-    "pytest>=9.0.2",
-]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"

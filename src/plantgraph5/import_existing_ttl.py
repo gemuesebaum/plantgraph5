@@ -10,8 +10,6 @@ from rdflib_neo4j import HANDLE_VOCAB_URI_STRATEGY, Neo4jStore, Neo4jStoreConfig
 from pathlib import Path
 import plantgraph5.constants as c
 
-import subprocess
-
 @dataclass
 class Dataset:
     URL_SCHEMA = "https://owncloud.scai.fraunhofer.de/s/{}/download"
@@ -50,34 +48,15 @@ class Neo4jImporter:
         self.driver = GraphDatabase.driver(
             self.neo4j_uri, auth=(self.neo4j_user, self.neo4j_pwd)
         )
-        
-        
-        
-    # Old function of Christian with which he imported the files before
-    # we switched to the biokb library import  
-    def import_turtle_zip(self, path_ttl_file: str, delete_lablel: str):
-        """Import turtle files from a zip file into Neo4J.
-        Args:
-            path_ttl_file (str): Path to the zip file containing turtle files.
-        """
-        self._delete_nodes_with_label(delete_lablel)
-        with zipfile.ZipFile(path_ttl_file, "r") as z:
-            turtle_file_names = [x for x in z.namelist() if x.endswith(".ttl")]
-            with tqdm(turtle_file_names) as pbar:
-                for turtle_file_name in pbar:
-                    pbar.set_description(f"Processing {turtle_file_name}")
-                    with z.open(turtle_file_name) as file_io:
-                        self._neo4j_db.parse(file_io, format="ttl")
                         
     
-    # Old function of Christian with which he imported the files before
-    # we switched to the biokb library import          
-    def import_turtle_zip(self, path_zip_file: str, delete_lablel: str):
+    # Function to import ttl files from a zip file to neo4j 
+    def import_turtle_zip(self, path_zip_file: str, delete_label: str):
         """Import turtle files from a zip file into Neo4J.
         Args:
             path_ttl_file (str): Path to the zip file containing turtle files.
         """
-        self._delete_nodes_with_label(delete_lablel)
+        self._delete_nodes_with_label(delete_label)
         with zipfile.ZipFile(path_zip_file, "r") as z:
             turtle_file_names = [x for x in z.namelist() if x.endswith(".ttl")]
             with tqdm(turtle_file_names) as pbar:
@@ -88,13 +67,27 @@ class Neo4jImporter:
                         
                         
     # Function to import a single turtle file to neo4j 
-    def import_turtle_file(self, path_ttl_file: str|Path, delete_label: str):
+    def import_turtle_file(self, path_ttl_file: str | Path, delete_label: str):
+        """Import a turtle file into Neo4J. 
+        The function deletes all nodes with the specified label before importing the new data.
+        Also it closes the Neo4j connection after the import is finished.
+
+        Args:
+            path_ttl_file (str | Path): Path to the turtle file to be imported.
+            delete_label (str): Label of the nodes to be deleted before importing the new data.
+        """
         self._delete_nodes_with_label(delete_label)
-        with open(path_ttl_file, "r") as file:
-            print(f"Importing file {path_ttl_file}...")
-            graph = self._neo4j_db
-            graph.parse(file, format="ttl")
+        
+        print(f"Importing file {path_ttl_file}...")
+        
+        graph = self._neo4j_db
+        try:
+            graph.parse(str(path_ttl_file), format="ttl")
             graph.commit()
+            print(f"Finished importing.")
+        finally:
+            graph.close()
+            
             
     
 
