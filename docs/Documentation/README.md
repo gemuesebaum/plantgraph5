@@ -20,7 +20,6 @@ To provide this, PlantGraph5:
 - Serializes data as RDF triples with RDFLib, with consistent URI namespacing
 - Loads triples into Neo4j via `rdflib-neo4j`, enforcing `Resource.uri` uniqueness
 - Deploys all services via a Podman Compose stack for reproducibility
----
 
 ## Project Structure
 ```mermaid
@@ -47,98 +46,10 @@ flowchart TD
 - Input data, including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets (e.g. COCONUT), is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into MySQL. 
 - Ethnobotanical entries are filtered for wound-healing relevance, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle (`ttls.zip`). These are then loaded into Neo4j via `rdflib-neo4j`, producing the knowledge graph.  
 - The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
----
-
-### Services (Podman Compose Stack)
-
-| Service | Image | Port(s) | Credentials |
-|---|---|---|---|
-| MySQL | `mysql:8.4.0` | `3306` | `MYSQL_USER=biokb_user` / `MYSQL_PASSWORD=biokb_passwd` |
-| phpMyAdmin | `phpmyadmin:5.2.1` | `8081` | — |
-| Neo4j | `neo4j:5.26.14` | `7474` (Browser), `7687` (Bolt) | `NEO4J_AUTH=neo4j/neo4j_password` |
-
----
-
-## Requirements
-
-- Python ≥ 3.12
-- Podman (or Docker) with Compose
-
-Key libraries:
-
-| Package | Purpose |
-|---|---|
-| `sqlalchemy` | ORM for relational access and ETL extraction |
-| `pandas` | Data manipulation |
-| `rdflib` | RDF/Turtle serialization |
-| `rdflib-neo4j` ≥ 1.1 | Neo4j RDF store backend |
-| `neo4j` | Neo4j Python driver (Bolt) |
-| `spacy` | Semantic filtering of ethnobotanical records |
-| `tqdm` | Progress reporting during import |
-
-Domain-specific BioKB packages (`biokb-chebi`, `biokb-coconut`, `biokb-ipni`, `biokb-wcvp`, `biokb-taxtree`) are pulled directly from Git repositories as `uv` sources for consistent versioning.
-
----
-## Installation
-
-**1. Clone the repository**
-
-```bash
-git clone https://gitlab.uni-bonn.de/bit/plab2/25/group_projects/plantgraph5.git
-cd plantgraph5
-```
-
-**2. Install dependencies**
-
-If [uv](https://docs.astral.sh/uv/) is installed:
-
-```bash
-uv venv
-source .venv/bin/activate
-uv sync
-```
-
-Otherwise:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install .
-```
-
-**3. Set up environment variables**
-
-```bash
-cp .env_template .env
-```
-
-Default credentials are pre-configured for this course project. Adjust `.env` only if you change them.
-
-**4. Start the Podman Compose stack**
-
-```bash
-podman-compose up -d
-```
-
-This launches MySQL, phpMyAdmin, and Neo4j with persistent volumes. Wait a few seconds for services to initialize before running the pipeline.
-
-To stop:
-
-```bash
-podman-compose down
-```
-
-To restart:
-
-```bash
-podman-compose start
-```
-
----
 
 ## Usage
 
-The pipeline is executed by running the notebooks in `notebooks/` in sequence.
+The pipeline is executed by running the notebooks in **docs/notebooks**.
 
 ### Step 1: Import data and export Turtle files
 
@@ -168,24 +79,6 @@ MATCH (n) RETURN labels(n), count(n) ORDER BY count(n) DESC
 
 phpMyAdmin is available at http://localhost:8081 for direct database inspection.
 
-
----
-### API service (optional)
-
-- PlantGraph5 includes a small FastAPI application that exposes read-only endpoints for selected datasets (e.g. GO terms and ethnobotanical records). By default, the API connects to a local SQLite database used by the BioKB libraries, but this can be overridden by setting the CONNECTION_STR environment variable to any valid SQLAlchemy connection string (e.g. MySQL). The API is optional and independent of the core ETL pipeline.
-
-To use MySQL instead, set the `CONNECTION_STR` environment variable before starting the server:
-
-```bash
-export CONNECTION_STR="mysql+pymysql://user:password@host:port/database"
-```
-
-Or for the Podman Compose stack:
-
-```bash
-export CONNECTION_STR="mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
-```
-
 ## Dependencies
 Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
 
@@ -199,10 +92,9 @@ Dependencies are managed via `pyproject.toml`. See the file for the full list of
 | Gene Ontology (GO) | Biological processes | https://geneontology.org |
 | Ethnobotanical DB | Traditional medicinal use records | (OwnCloud DAV share) |
 | PubChem | Chemical structures & bioactivities | https://pubchem.ncbi.nlm.nih.gov |
-| DrugBank | Drug targets & mechanisms | https://go.drugbank.com |
-| ChEMBL | Bioactive molecules | https://www.ebi.ac.uk/chembl |
-| DisGeNET | Disease-gene associations | https://www.disgenet.org |
-| KEGG | Metabolic pathways | https://www.genome.jp/kegg |
+| ChEBI | Bioactive molecules | https://www.ebi.ac.uk/chebi |
+| IPNI | Plant taxonomy | https://www.ipni.org |
+| WCVP | Plant taxonomy | https://wcvp.science.kew.org |
 
 ---
 
