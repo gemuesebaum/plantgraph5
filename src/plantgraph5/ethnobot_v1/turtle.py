@@ -55,7 +55,13 @@ class TurtleCreatorEthnobot:
         
         # Loads the natural language processing model(nlp)
         # that we use to create word embeddings in later functions
-        self.nlp = spacy.load("en_core_web_md")
+        try:
+            self.nlp = spacy.load("en_core_web_md")
+        except (OSError, ImportError):
+            self.nlp = None
+            use_vector_embedding_search = False
+            self._print("Warning: spaCy model 'en_core_web_md' not found. Vector embedding search disabled.")
+            
         self.use_vector_embedding_search = use_vector_embedding_search
         
         self._df_traditional_usage = None
@@ -270,17 +276,20 @@ class TurtleCreatorEthnobot:
         return out_destination
             
     
-    def create_turtle_files(self, use_vector_embedding_search: bool|None = None) -> None:
+    def create_turtle_files(self, use_vector_embedding_search: bool|None = None) -> tuple[Path, Path]:
         """This function generates turtle files for both TraditionalUsage and ImportanceStatistic nodes
 
         Args:
             use_vector_embedding_search (bool | None, optional): True if you want to use it False otherwise. Defaults to None.
 
         Returns:
-            _type_: paths to the two turtle files
+            tuple[Path, Path]: paths to the two turtle files
         """
         
-        if use_vector_embedding_search is not None and isinstance(use_vector_embedding_search, bool):
+        if (use_vector_embedding_search is not None and 
+            isinstance(use_vector_embedding_search, bool) and
+            self.nlp is not None):
+            
             self.use_vector_embedding_search: bool = use_vector_embedding_search
             
         path_importance_statistic_ttl = self.create_importance_statistic_ttl()
