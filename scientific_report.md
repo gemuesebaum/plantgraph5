@@ -140,4 +140,38 @@ This study presented PlantGraph5, a graph-based ETL framework that integrates se
 
 The main contribution of this work is not just the findings related to this specific set of plants, but the framework itself. It presents a reproducible, modular, and extensible infrastructure that significantly reduces the time and effort needed for early-stage computational drug discovery using plant sources. As database coverage expands and the complementary disease-to-drug workflow is implemented, PlantGraph5 has the potential to become a comprehensive computational platform that connects traditional ethnobotanical knowledge with modern systems pharmacology. This could accelerate the process of developing plant-based drug candidates.
 
-## References
+## 5. References
+- Ay, S. T., Oumlzalp, A., & Ay, L. (2023). Edible Medicinal Plants of Mediterranean Region and Consumer Behavior. Traditional Medicine, 4(3), 1–23.
+Boleti, A. P. de A., Jacobowski, A. C., Frihling, B. E. F., Cruz, M. V., Santos, K. F. D. P., Migliolo, L., Andrade, L. R. M. de, & Macedo, M. L. R. (2025). Wound Healing: Molecular Mechanisms, Antimicrobial Peptides, and Emerging Technologies in Regenerative Medicine. Pharmaceuticals, 18(10). https://doi.org/10.3390/ph18101525
+
+- Cocco, E., Maccioni, D., Sanjust, E., Falconieri, D., Farris, E., & Maxia, A. (2022). Ethnopharmacobotany and Diversity of Mediterranean Endemic Plants in Marmilla Subregion, Sardinia, Italy. Plants, 11(22), 3165. https://doi.org/10.3390/plants11223165
+  
+- Costa, D., & Serra, R. (2025). Herbal medicine in chronic wounds in Calabria region of Italy: An ethnographic study. Frontiers in Sociology, 10. https://doi.org/10.3389/fsoc.2025.1638784
+
+- Degner, S. C., Papoutsis, A. J., & Romagnolo, D. F. (2009). Health Benefits of Traditional Culinary and Medicinal Mediterranean Plants. Complementary and Alternative Therapies and the Aging Population, 541–562. https://doi.org/10.1016/B978-0-12-374228-5.00026-3
+  
+- Esad, M., Dimov, I., Choneva, M., Popova, M., Kokova, V., Apostolova, E., & Bivolarska, A. (2025). Molecular Mechanisms of Wound Healing: The Role of Medicinal Plants. Life, 15(11). https://doi.org/10.3390/life15111748
+
+- Gürdal, B., & Kültür, Ş. (2013). An ethnobotanical study of medicinal plants in Marmaris (Muğla, Turkey). Journal of Ethnopharmacology, 146(1), 113–126. https://doi.org/10.1016/j.jep.2012.12.012
+
+- Järbrink, K., Ni, G., Sönnergren, H., Schmidtchen, A., Pang, C., Bajpai, R., & Car, J. (2016). Prevalence and incidence of chronic wounds and related complications: A protocol for a systematic review. Systematic Reviews, 5(1), 152. https://doi.org/10.1186/s13643-016-0329-y
+
+- Lebedeva, S. A., Galenko-Yaroshevsky (Jr.), P. A., Samsonov, M. Y., Erlich, A. B., Zelenskaya, A. V., Margaryan, A. G., Materenchuk, M. Y., Arshinov, I. R., Zharov, Y. V., Shelemekh, O. V., Lomsadze, I. G., & Demura, T. A. (2023). Molecular mechanisms of wound healing: The role of zinc as an essential microelement. Research Results in Pharmacology, 9(1), 25–39. https://doi.org/10.18413/rrpharmacology.9.10003
+
+- Mamun, A. A., Shao, C., Geng, P., Wang, S., & Xiao, J. (2024). Recent advances in molecular mechanisms of skin wound healing and its treatments. Frontiers in Immunology, 15. https://doi.org/10.3389/fimmu.2024.1395479
+
+- Montinari, M. R., Minelli, S., & De Caterina, R. (2019). The first 3500 years of aspirin history from its roots – A concise summary. Vascular Pharmacology, 113, 1–8. https://doi.org/10.1016/j.vph.2018.10.008
+
+- Mssillou, I., Bakour, M., Slighoua, M., Laaroussi, H., Saghrouchni, H., Ez-Zahra Amrati, F., Lyoussi, B., & Derwich, E. (2022). Investigation on wound healing effect of Mediterranean medicinal plants and some related phenolic compounds: A review. Journal of Ethnopharmacology, 298, 115663. https://doi.org/10.1016/j.jep.2022.115663
+
+- Shukla, S. K., Sharma, A. K., Gupta, V., & Yashavarddhan, M. H. (2019). Pharmacological control of inflammation in wound healing. Journal of Tissue Viability, 28(4), 218–222. https://doi.org/10.1016/j.jtv.2019.09.002
+
+- Trajkovska-Broach, A., & Trajkovska Petkoska, A. (2023). Mediterranean herbs, spices, and medicinal plants—Natural remedies and rich sources of bioactive compounds. JSFA Reports, 3(1), 4–12. https://doi.org/10.1002/jsf2.96
+
+- Tsioutsiou, E. E., Amountzias, V., Vontzalidou, A., Dina, E., Stevanović, Z. D., Cheilari, A., & Aligiannis, N. (2022). Medicinal Plants Used Traditionally for Skin Related Problems in the South Balkan and East Mediterranean Region—A Review. Frontiers in Pharmacology, 13. https://doi.org/10.3389/fphar.2022.936047
+
+- Tsioutsiou, E. E., Miraldi, E., Governa, P., Biagi, M., Giordani, P., & Cornara, L. (2017). Skin Wound Healing: From Mediterranean Ethnobotany to Evidence based Phytotherapy. ATHENS JOURNAL OF SCIENCES, 4(3), 199–212. https://doi.org/10.30958/ajs.4-3-2
+
+- Wound Healing: A Cellular Perspective | Physiological Reviews | American Physiological Society. (n.d.). Retrieved February 21, 2026, from https://journals.physiology.org/doi/full/10.1152/physrev.00067.2017?utm
+  
+- Zhang, Q., Gu, R., Dai, Y., Chen, J., Ye, P., Zhu, H., He, W., & Nie, X. (2025). Molecular mechanisms of ubiquitination in wound healing. Biochemical Pharmacology, 231, 116670. https://doi.org/10.1016/j.bcp.2024.116670
