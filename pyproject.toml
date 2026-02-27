@@ -10,6 +10,7 @@ dependencies = [
     "graphviz",
     "neo4j",
     "pandas",
+    "matplotlib",
     "rdflib",
     "rdflib-neo4j>=1.1",
     "spacy",
