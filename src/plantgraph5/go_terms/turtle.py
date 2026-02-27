@@ -237,7 +237,8 @@ class TurtleCreatorGO:
         GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
 
         all_go_ids: list = list(self.go)
-    
+        
+        self._print("Creating turtle file for all GO terms...")
         for go_term in all_go_ids:
             self._add_go_to_graph_rec(go_term=go_term,
                                     graph=graph,
