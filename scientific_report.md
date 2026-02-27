@@ -7,6 +7,7 @@ Wound healing is a complex biological process that involves multiple interconnec
 This project presents a computational, in-silico framework for the systematic identification and evaluation of Mediterranean plant metabolites as potential drug candidates in the context of wound healing. We use a plant-to-drug approach that combines findings from ethnobotanical studies with data from biochemical, disease, drug, and chemical–gene/protein interaction databases to identify these metabolites. We integrated ethnobotanical and metabolomic databases to identify secondary metabolites from Mediterranean medicinal plants and evaluate their activity on human protein targets and pathways associated with wound healing. Data were drawn from multiple curated databases, including COCONUT, PubChem, BRENDA, KEGG, DisGeNET, DrugBank, and ChEMBL, and integrated using relational database systems and network analysis tools.
 
 By employing our in-silico approach, which integrates data from various sources and utilizes computational methods,  we aim to accelerate the identification process and establish a foundation for future experimental validation and drug development.
+
 ---
 
 
@@ -140,6 +141,8 @@ This study presented PlantGraph5, a graph-based ETL framework that integrates se
 
 The main contribution of this work is not just the findings related to this specific set of plants, but the framework itself. It presents a reproducible, modular, and extensible infrastructure that significantly reduces the time and effort needed for early-stage computational drug discovery using plant sources. As database coverage expands and the complementary disease-to-drug workflow is implemented, PlantGraph5 has the potential to become a comprehensive computational platform that connects traditional ethnobotanical knowledge with modern systems pharmacology. This could accelerate the process of developing plant-based drug candidates.
 
+---
+
 ## 5. References
 - Ay, S. T., Oumlzalp, A., & Ay, L. (2023). Edible Medicinal Plants of Mediterranean Region and Consumer Behavior. Traditional Medicine, 4(3), 1–23.
 Boleti, A. P. de A., Jacobowski, A. C., Frihling, B. E. F., Cruz, M. V., Santos, K. F. D. P., Migliolo, L., Andrade, L. R. M. de, & Macedo, M. L. R. (2025). Wound Healing: Molecular Mechanisms, Antimicrobial Peptides, and Emerging Technologies in Regenerative Medicine. Pharmaceuticals, 18(10). https://doi.org/10.3390/ph18101525
@@ -175,3 +178,5 @@ Boleti, A. P. de A., Jacobowski, A. C., Frihling, B. E. F., Cruz, M. V., Santos,
 - Wound Healing: A Cellular Perspective | Physiological Reviews | American Physiological Society. (n.d.). Retrieved February 21, 2026, from https://journals.physiology.org/doi/full/10.1152/physrev.00067.2017?utm
   
 - Zhang, Q., Gu, R., Dai, Y., Chen, J., Ye, P., Zhu, H., He, W., & Nie, X. (2025). Molecular mechanisms of ubiquitination in wound healing. Biochemical Pharmacology, 231, 116670. https://doi.org/10.1016/j.bcp.2024.116670
+
+---
