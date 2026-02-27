@@ -25,11 +25,10 @@ MYSQL_CONN_STR_NO_FK = (
 # It extracts that inner .db and stages all its tables to MySQL with raw_{source}__{table} names.
 OWNCLOUD_DAV_BASE = "https://owncloud.scai.fraunhofer.de/public.php/dav/files/pDrekJnr3sRpfWz/"
 
-
-
 MYSQL_CONTAINER = "mysql"
 MYSQL_ROOT_PASSWORD = "root_passwd"
 
+SQLITE_BIOKB_CONN_STR = "sqlite:///" + os.path.join(Path.home(), ".biokb", "biokb.db")
 
 HOME_DIR: Path = Path().home()
 
@@ -48,13 +47,17 @@ PATH_GO_FILE: Path = PATH_DATA_FOLDER / "go.obo"
 PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
-#PATH_DB_FOLDER = PATH_PROJECT_ROOT / "db"
-PATH_ETHNOBOT_V1_DB: Path = PATH_DATA_FOLDER / "ethnobot_v1.db"
+PATH_DB_FOLDER = PATH_PROJECT_ROOT / "dbs"
 
+PATH_GO_DB: Path = PATH_DB_FOLDER / "go_terms.db"
+
+PATH_ETHNOBOT_V1_DB: Path = PATH_DB_FOLDER / "ethnobot_v1.db"
+SQLITE_ETHNOBOT_V1_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_V1_DB)
 
 
 PATH_ETHNOBOT_ZIP: Path = PATH_DATA_FOLDER / "prog_lab2.zip"
-PATH_ETHNOBOT_DB: Path = PATH_DATA_FOLDER / "prog_lab2.db"
+PATH_ETHNOBOT_DB: Path = PATH_DB_FOLDER / "prog_lab2.db"
+SQLITE_ETHNOBOT_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_DB)
 
     
 PATH_TURTLES_FOLDER: Path = PATH_PROJECT_ROOT / "turtles"
@@ -65,7 +68,7 @@ AUTH_NEO4J = ("neo4j","neo4j_password")
 URI_NEO4J = "bolt://localhost:7687"
 
 
-MYSQL_CONN_DB: str = "mysql:///" + os.path.join(PATH_PROJECT_ROOT, "plantgraph5.db")
+MYSQL_CONN_DB: str = "mysql+pymysql://pg5_user:pg5_password@localhost:3306/plantgraph5"
 
 
 DB_NAMES_WORKING: list[str] = ["chebi", "coconut", "ipni", "taxtree"]
@@ -100,5 +103,5 @@ if not PATH_DATA_FOLDER.exists():
     PATH_DATA_FOLDER.mkdir(parents=True, exist_ok=True)
 if not PATH_TURTLES_FOLDER.exists():
     PATH_TURTLES_FOLDER.mkdir(parents=True, exist_ok=True)
-#if not PATH_DB_FOLDER.exists():
-#    PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
+if not PATH_DB_FOLDER.exists():
+    PATH_DB_FOLDER.mkdir(parents=True, exist_ok=True)
