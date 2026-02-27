@@ -25,36 +25,39 @@ The aim of this study was, therefore, to develop a computational framework integ
 ---
 ## 2. Methods
 
-PlantGraph5 implements an ETL (Extract, Transform, Load) integration pipeline. It stages heterogeneous biomedical and ethnobotanical data in a relational database (MySQL), exports harmonized entities/relations as RDF/Turtle, and loads the resulting triples into a Neo4j graph database for query-driven analysis. The software is implemented in Python (≥3.12) and packaged as the plantgraph5 project with dependencies specified in pyproject.toml file.
+PlantGraph5 implements an ETL (Extract, Transform, Load) integration pipeline. It stages heterogeneous biomedical and ethnobotanical data in a relational database `(MySQL)`, exports harmonized entities/relations as `RDF/Turtle`, and loads the resulting triples into a Neo4j graph database for query-driven analysis. The software is implemented in `Python (≥3.12)` and packaged as the plantgraph5 project with dependencies specified in pyproject.toml file.
 
 ### 2.1 Software design and implementation
 
 #### 2.1.1 System architecture
 
-The system is deployed using Podman Compose via docker-compose.yml, which provisions three services: a MySQL instance (mysql:8.4.0) as the mandatory relational staging layer, phpMyAdmin (phpmyadmin:5.2.1) for database inspection, and Neo4j (neo4j:5.26.14) as the final knowledge graph store. Service ports are exposed for local use, with MySQL on port 3306, phpMyAdmin on port 8081, and Neo4j on ports 7474 (Browser) and 7687 (Bolt). Neo4j authentication is configured via the compose environment variable NEO4J_AUTH=neo4j/neo4j_password, and MySQL authentication via MYSQL_USER=pg5_user and MYSQL_PASSWORD=pg5_password. These default credentials are used for the purposes of this course project.
+The system is deployed using Podman Compose via `docker-compose.yml`, which provisions three services: a MySQL instance `(mysql:8.4.0)` as the mandatory relational staging layer, phpMyAdmin `(phpmyadmin:5.2.1)` for database inspection, and Neo4j `(neo4j:5.26.14)` as the final knowledge graph store. Service ports are exposed for local use, with MySQL on port `3306`, phpMyAdmin on port 8081, and Neo4j on ports `7474` (Browser) and `7687` (Bolt). Neo4j authentication is configured via the compose environment variable `NEO4J_AUTH=neo4j/neo4j_password`, and MySQL authentication via `MYSQL_USER=pg5_user` and `MYSQL_PASSWORD=pg5_password`. These default credentials are used for the purposes of this course project.
 
-The architecture also includes a FastAPI (fastapi:0.129.0) for an easily accessible user interface. This Application Programming Interface has different endpoints relating to the multiple databases implemented within this project. It allows the download, import and querying of the different databases with the click of a single button and is the interface to easily get to know and use most of the library’s functionality.
+The architecture also includes a FastAPI `(fastapi:0.129.0)` for an easily accessible user interface. This Application Programming Interface has different endpoints relating to the multiple databases implemented within this project. It allows the download, import and querying of the different databases with the click of a single button and is the interface to easily get to know and use most of the library’s functionality.
 ​
 
 #### 2.1.2 Implementation overview (modules and responsibilities)
 
 PlantGraph5 separates its functionality into three main components: relational access and preprocessing, RDF/Turtle generation, and Neo4j import.
-Relational access and preprocessing are implemented using SQLAlchemy (sqlalchemy) to query and join tables from ethnobotanical and biomedical sources, supporting reproducible extraction of structured records. RDF/Turtle generation is implemented with RDFLib (rdflib) to serialize domain entities as RDF triples in Turtle format, with namespace handling centralized to ensure consistent URIs across datasets. Neo4j loading is implemented using the Neo4j Python driver (neo4j) in combination with the rdflib-neo4j backend (≥1.1) to parse Turtle triples into Neo4j as an RDF-style property graph. The main logic connecting these components is demonstrated in a series of example notebooks, which serve as executable documentation for each ETL step, including dataset import, Turtle export, and graph loading.
+Relational access and preprocessing are implemented using SQLAlchemy `(sqlalchemy)` to query and join tables from ethnobotanical and biomedical sources, supporting reproducible extraction of structured records. RDF/Turtle generation is implemented with RDFLib `(rdflib)` to serialize domain entities as RDF triples in Turtle format, with namespace handling centralized to ensure consistent URIs across datasets. Neo4j loading is implemented using the Neo4j Python driver `(neo4j)` in combination with the `rdflib-neo4j backend (≥1.1)` to parse Turtle triples into Neo4j as an RDF-style property graph. The main logic connecting these components is demonstrated in a series of example notebooks, which serve as executable documentation for each ETL step, including dataset import, Turtle export, and graph loading.
 
 #### 2.1.3 Data flow (ETL stages)
 
 The pipeline is organized into three sequential stages.
-In Stage 1, data extraction and staging, selected curated datasets are imported into MySQL under the biokb database. The database is configured for UTF-8 encoding (utf8mb4) and persisted via a named volume (mysql:/var/lib/mysql) to support incremental development and re-runs without data loss.
-In Stage 2, transformation to RDF/Turtle, the staged relational data is exported in a graph-compatible form as RDF/Turtle files. For ethnobotanical data, this transformation is handled by TurtleCreatorEthnobot, which serializes filtered plant usage records and writes the resulting Turtle files to a dedicated project directory.
-In Stage 3, graph loading, the Turtle exports are loaded into Neo4j using Neo4jImporter (import_existing_ttl.py). The loader connects via Bolt (bolt://localhost:7687) and imports triples using rdflib_neo4j.Neo4jStore with batching enabled to improve performance. To prevent duplicate RDF resources across repeated imports, a uniqueness constraint on Resource.uri is created prior to loading if it does not already exist.
+
+In Stage 1, data extraction and staging, selected curated datasets are imported into MySQL under the biokb database. The database is configured for UTF-8 encoding `(utf8mb4)` and persisted via a named volume `(mysql:/var/lib/mysql)` to support incremental development and re-runs without data loss.
+
+In Stage 2, transformation to RDF/Turtle, the staged relational data is exported in a graph-compatible form as RDF/Turtle files. For ethnobotanical data, this transformation is handled by `TurtleCreatorEthnobot`, which serializes filtered plant usage records and writes the resulting Turtle files to a dedicated project directory.
+
+In Stage 3, graph loading, the Turtle exports are loaded into Neo4j using Neo4jImporter `(import_existing_ttl.py)`. The loader connects via Bolt `(bolt://localhost:7687)` and imports triples using `rdflib_neo4j.Neo4jStore` with batching enabled to improve performance. To prevent duplicate RDF resources across repeated imports, a uniqueness constraint on Resource.uri is created prior to loading if it does not already exist.
 
 #### 2.1.4 Reproducibility and execution
 
-The computational environment is fully specified in pyproject.toml, including core ETL libraries (sqlalchemy, pandas, rdflib, rdflib-neo4j, neo4j, tqdm, spacy) and domain-specific BioKB packages (biokb-chebi, biokb-coconut, biokb-ipni, biokb-wcvp, biokb-taxtree), which are pulled directly from Git repositories as uv sources to ensure consistent versioning for course reproduction. To reproduce the full pipeline, users start the Podman Compose stack to initialize the required services and persistent volumes and launch MySQL, phpMyAdmin, and Neo4j. Then execute the provided notebooks in sequence: first the import and Turtle export notebook, followed by the Neo4j loading notebook.
+The computational environment is fully specified in pyproject.toml, including core ETL libraries `(sqlalchemy, pandas, rdflib, rdflib-neo4j, neo4j, tqdm, spacy)` and domain-specific BioKB packages `(biokb-chebi, biokb-coconut, biokb-ipni, biokb-wcvp, biokb-taxtree)`, which are pulled directly from Git repositories as uv sources to ensure consistent versioning for course reproduction. To reproduce the full pipeline, users start the Podman Compose stack to initialize the required services and persistent volumes and launch MySQL, phpMyAdmin, and Neo4j. Then execute the provided notebooks in sequence: first the import and Turtle export notebook, followed by the Neo4j loading notebook.
 
 #### 2.1.5 Code quality and version control
 
-The project is organized as a Python package (src/plantgraph5) with dedicated modules for database interactions, RDF/Turtle generation, and import utilities, improving readability and maintainability relative to monolithic notebooks. Notebooks are used for prototyping and for providing reproducible execution examples suitable for easy evaluation of package functions and capabilities. 
+The project is organized as a Python package `(src/plantgraph5)` with dedicated modules for database interactions, RDF/Turtle generation, and import utilities, improving readability and maintainability relative to monolithic notebooks. Notebooks are used for prototyping and for providing reproducible execution examples suitable for easy evaluation of package functions and capabilities. 
 
 ### 2.2 Data and analysis
 
@@ -64,15 +67,18 @@ The pipeline uses a mixture of downloadable database files (e.g., SQLite .db fil
 
 #### 2.2.2 Ethnobotanical extraction and wound-related filtering
 
-For ethnobotanical data, structured records are extracted from the ethnobot database using SQLAlchemy ORM models, joining traditional usage entries with specimen, species, and index statistics. Filtering is performed in two layers. First, a keyword-driven regex scan is performed over selected text fields (usage term/category). Second, an optional semantic filter applies SpaCy vector embeddings to retain descriptions semantically close to a wound-healing keyword set (cosine similarity threshold 0.9 in the current implementation). Records are then mapped to NCBI taxonomy IDs using a local mapping table derived from (names.dmp) in the NCBI taxonomy dump; this step creates a stable identifier bridge between ethnobotanical species names and other taxonomic resources in the graph.
+For ethnobotanical data, structured records are extracted from the ethnobot database using SQLAlchemy ORM models, joining traditional usage entries with specimen, species, and index statistics. Filtering is performed in two layers.
+
+First, a keyword-driven regex scan is performed over selected text fields (usage term/category). Second, an optional semantic filter applies SpaCy vector embeddings to retain descriptions semantically close to a wound-healing keyword set (cosine similarity threshold 0.9 in the current implementation). Records are then mapped to NCBI taxonomy IDs using a local mapping table derived from `(names.dmp)` in the NCBI taxonomy dump; this step creates a stable identifier bridge between ethnobotanical species names and other taxonomic resources in the graph.
 
 #### 2.2.3 RDF/Turtle output semantics (graph integration contract)
 
-PlantGraph5 represents extracted entities as RDF resources with stable URIs and typed nodes encoded via RDF type triples. Predicate namespaces are used to encode domain relations such as “taxon HAS_TRADITIONAL_USAGE” and computed attributes. This design supports merging across sources at the URI level when consistent identifiers are available, and it enables incremental loading into Neo4j while maintaining uniqueness via the Resource.uri constraint.
+PlantGraph5 represents extracted entities as RDF resources with stable URIs and typed nodes encoded via RDF type triples. Predicate namespaces are used to encode domain relations such as “taxon `HAS_TRADITIONAL_USAGE`” and computed attributes. This design supports merging across sources at the URI level when consistent identifiers are available, and it enables incremental loading into Neo4j while maintaining uniqueness via the Resource.uri constraint.
 
 #### 2.2.4 Neo4j loading and validation (computational checks)
 
-During import, the loader optionally clears a label scope prior to loading to allow clean re-imports. Each Turtle file within the ttls.zip archive is then parsed and loaded with progress reporting via tqdm. Import success is validated by successful completion of the notebook execution and by basic Neo4j sanity checks, including node and relationship counts and label distribution, performed via Cypher queries in the Neo4j Browser.
+During import, the loader optionally clears a label scope prior to loading to allow clean re-imports. Each Turtle file within the `ttls.zip` archive is then parsed and loaded with progress reporting via `tqdm`. Import success is validated by successful completion of the notebook execution and by basic Neo4j sanity checks, including node and relationship counts and label distribution, performed via Cypher queries in the Neo4j Browser.
+
 ---
 
 ## 3. Results & Discussion
@@ -80,19 +86,24 @@ During import, the loader optionally clears a label scope prior to loading to al
 ### 3.1 Knowledge Graph Construction and Database Integration
 
 The PlantGraph5 pipeline successfully integrated heterogeneous biomedical and ethnobotanical data from seven curated databases into a unified Neo4j knowledge graph. The resulting graph contains over 2.5 million nodes and 9 million relationships, spanning taxonomic, chemical, enzymatic, ethnobotanical, and functional annotation data. Key node types include 270,000 taxonomic entities from the NCBI TaxTree, 135,000 compounds from COCONUT, 200,000 compounds from ChEBI, 240,000 compounds from BRENDA, 434,000 plant records from WCVP, and 1,196 traditional usage records from EthnobotV1. The graph's relational backbone is provided by over 1.7 million SAME_AS relationships that bridge entities across databases, enabling cross-database traversal as demonstrated throughout this workflow.
+
 The modular ETL architecture, separating relational staging in MySQL, RDF/Turtle serialization, and Neo4j loading, ensures reproducibility and supports incremental extension with additional data sources. The Resource.uri uniqueness constraint enforces graph integrity across repeated imports, making the system suitable for ongoing development and expansion.
 
 
 ### 3.2 Demonstration: Plant-to-Drug Workflow on Mediterranean Wound Healing Plants
 
 To demonstrate the capabilities of the PlantGraph5 framework, the plant-to-drug workflow was applied to the 20 most frequently cited Mediterranean plant species in the wound healing ethnobotanical literature, as identified by Tsioutsiou et al. (2022). This plant set was chosen as it represents well-documented species with strong ethnobotanical evidence. This provides a meaningful benchmark for evaluating what the knowledge graph can retrieve and link computationally.
+
 All 20 species were successfully retrieved as Taxon nodes from the NCBI TaxTree database, confirming complete taxonomic coverage for this plant set. This result demonstrates the graph's ability to serve as a reliable starting point for plant-based queries, regardless of the source nomenclature used.
+
 #### 3.2.1 Ethnobotanical Evidence for Wound Healing
 All 20 plants returned at least one traditional usage record flagged with “has_keyword_wound = true” from EthnobotV1, confirming their relevance to wound healing within the graph. Usage records were categorised primarily under "injury, poisoning or certain other consequences of external causes" and "neoplasms", reflecting the ICD-based classification system used in EthnobotV1. Descriptions ranged from direct wound references such as "wounds", "wounds healing", and "wounds with pus" to skin-adjacent conditions including inflammation, scabies, and insect bites. Several records contained Greek-language descriptions, including επούλωση πληγών (wound healing) and τσιμπήματα (insect bites), reflecting the regional Mediterranean origin of the underlying ethnobotanical data.
-This result demonstrates that the graph can successfully bridge taxonomic plant identifiers with ethnobotanical usage evidence, a critical first step in the plant-to-drug workflow. However, EthnobotV1 stores a single aggregated usage record per species, which limits the depth of ethnobotanical analysis. Future iterations would benefit from the integration of EthnobotV2, which provides article- and table-level resolution, enabling richer and more specific ethnobotanical queries.
+
+This result demonstrates that the graph can successfully bridge taxonomic plant identifiers with ethnobotanical usage evidence, a critical first step in the plant-to-drug workflow. However, EthnobotV1 stores a single aggregated usage record per species, which limits the depth of ethnobotanical analysis. Future iterations would benefit from the integration of EthnobotV2, which provides article and table level resolution, enabling richer and more specific ethnobotanical queries.
 
 #### 3.2.2 Secondary Metabolite Profiles
-A total of 326 unique secondary metabolites were retrieved across 18 of the 20 plants from the COCONUT database, with Ficus carica and Malva neglecta returning no compounds due to absent COCONUT coverage. This demonstrates the library's ability to automatically identify and flag gaps in database coverage, a key advantage of the integrated knowledge graph approach over single-database queries. Matricaria chamomilla exhibited the richest metabolite profile (47 compounds), followed by Hypericum perforatum (38), Achillea millefolium (33), and Olea europaea (28), consistent with their well-documented phytochemical diversity in the literature.
+
+A total of 326 unique secondary metabolites were retrieved across 18 of the 20 plants from the COCONUT database, with *Ficus carica* and *Malva neglecta* returning no compounds due to absent COCONUT coverage. This demonstrates the library's ability to automatically identify and flag gaps in database coverage, a key advantage of the integrated knowledge graph approach over single-database queries. *Matricaria chamomilla* exhibited the richest metabolite profile (47 compounds), followed by *Hypericum perforatum*(38), *Achillea millefolium* (33), and *Olea europaea* (28), consistent with their well-documented phytochemical diversity in the literature.
 
 (fig)
 
@@ -101,7 +112,8 @@ The QED drug-likeness and NP-likeness analyses illustrate the framework's capaci
 #### 3.2.3 Enzyme Target Identification
 
 With the integration of  ChEBI, we identified  936 plant-compound-enzyme associations across 15 of the 18 plants with compound data. This links COCONUT metabolites to BRENDA enzyme classes through shared ChEBI identifiers. This cross-database linkage, spanning three databases through SAME_AS relationships, demonstrates the core value of the knowledge graph architecture: it allows us to resolve relationships that would otherwise require multiple separate database queries and manual identifier mappings in a single graph traversal.
-Allium cepa (127 enzyme targets) and Allium sativum (101 enzyme targets) demonstrated the largest enzymatic interaction profiles. Matricaria chamomilla (68) and Hypericum perforatum (48) also showed substantial enzyme coverage, reflecting their rich and well-characterised secondary metabolite profiles. Both inhibitory and activating compound interactions were captured, reflecting the different types of pharmacological effects of plant metabolites relevant to wound healing modulation.
+
+*Allium cepa* (127 enzyme targets) and *Allium sativum* (101 enzyme targets) demonstrated the largest enzymatic interaction profiles. *Matricaria chamomilla* (68) and *Hypericum perforatum* (48) also showed substantial enzyme coverage, reflecting their rich and well-characterised secondary metabolite profiles. Both inhibitory and activating compound interactions were captured, reflecting the different types of pharmacological effects of plant metabolites relevant to wound healing modulation.
 
 (fig)
 
@@ -109,14 +121,15 @@ These results show that PlantGraph5 can systematically map plant metabolites to 
 
 #### 3.2.4 Functional Annotation via GO Terms
 
-GO term annotation via ChEBI HAS_XREF relationships yielded 181 unique GO term links across the 18 plants, providing functional biological context for the identified metabolites. Allium sativum (64 GO terms) and Allium cepa (52) were the most functionally annotated species, while six plants returned no GO annotations due to limited ChEBI cross-reference coverage for their compounds. This again illustrates the framework's ability to clearly identify database coverage limitations, which is important for future data integration efforts.
+GO term annotation via ChEBI `HAS_XREF` relationships yielded 181 unique GO term links across the 18 plants, providing functional biological context for the identified metabolites. *Allium sativum* (64 GO terms) and *Allium cepa*(52) were the most functionally annotated species, while six plants returned no GO annotations due to limited ChEBI cross-reference coverage for their compounds. This again illustrates the framework's ability to clearly identify database coverage limitations, which is important for future data integration efforts.
 
 The GO term layer represents the functional annotation step of the plant-to-drug workflow, linking plant metabolites not just to enzyme targets but to the broader biological processes they participate in. While a full GO enrichment analysis is beyond the scope of this demonstration, the framework is designed to support such analyses as the graph is extended with additional annotation data.
 
 #### 3.2.5 Framework Evaluation and Limitations
 
 The demonstration conducted on this plant set validates the functionality of the PlantGraph5 plant-to-drug workflow. This process spans taxonomic plant lookup through ethnobotanical filtering, compound retrieval, enzyme target identification, and functional annotation. The framework successfully traversed five database layers in a single analytical pipeline, producing results that would otherwise require substantial manual bioinformatic effort.
-Several limitations should be acknowledged. First, COCONUT coverage is incomplete for some Mediterranean species; for instance, both Ficus carica and Malva neglecta returned no compounds. Additionally, the SAME_AS bridging approach depends on shared chemical identifiers, meaning compounds without ChEBI cross-references are excluded from enzyme and GO term analyses. Finally, all findings are computational predictions and require experimental validation through in vitro and in vivo pharmacological studies.
+
+Several limitations should be acknowledged. First, COCONUT coverage is incomplete for some Mediterranean species; for instance, both Ficus carica and Malva neglecta returned no compounds. Additionally, the `SAME_AS` bridging approach depends on shared chemical identifiers, meaning compounds without ChEBI cross-references are excluded from enzyme and GO term analyses. Finally, all findings are computational predictions and require experimental validation through in vitro and in vivo pharmacological studies.
 We recommend that future extensions of the framework incorporate ChEMBL and DrugBank to expand the enzyme and drug target space. Additionally, integrating EthnobotV2 would enhance the ethnobotanical evidence available. It may also be beneficial to apply GO term enrichment analysis focused on gene sets related to the wound healing pathway. Furthermore, implementing a complementary disease-to-drug workflow would provide a bidirectional computational approach to Mediterranean plant drug discovery related to wound healing.
 
 
