@@ -132,8 +132,12 @@ The demonstration conducted on this plant set validates the functionality of the
 Several limitations should be acknowledged. First, COCONUT coverage is incomplete for some Mediterranean species; for instance, both Ficus carica and Malva neglecta returned no compounds. Additionally, the `SAME_AS` bridging approach depends on shared chemical identifiers, meaning compounds without ChEBI cross-references are excluded from enzyme and GO term analyses. Finally, all findings are computational predictions and require experimental validation through in vitro and in vivo pharmacological studies.
 We recommend that future extensions of the framework incorporate ChEMBL and DrugBank to expand the enzyme and drug target space. Additionally, integrating EthnobotV2 would enhance the ethnobotanical evidence available. It may also be beneficial to apply GO term enrichment analysis focused on gene sets related to the wound healing pathway. Furthermore, implementing a complementary disease-to-drug workflow would provide a bidirectional computational approach to Mediterranean plant drug discovery related to wound healing.
 
-
+---
 
 ## Conclusion
+
+This study presented PlantGraph5, a graph-based ETL framework that integrates seven biomedical and ethnobotanical databases into a unified Neo4j knowledge graph for the computational identification of Mediterranean plant metabolites as potential wound healing drug candidates. The plant-to-drug workflow, demonstrated on 20 ethnobotanically documented species, successfully traversed five database layers, including taxonomic identification, compound retrieval, enzyme target mapping, and functional GO term annotation, all in a single analytical pipeline.
+
+The main contribution of this work is not just the findings related to this specific set of plants, but the framework itself. It presents a reproducible, modular, and extensible infrastructure that significantly reduces the time and effort needed for early-stage computational drug discovery using plant sources. As database coverage expands and the complementary disease-to-drug workflow is implemented, PlantGraph5 has the potential to become a comprehensive computational platform that connects traditional ethnobotanical knowledge with modern systems pharmacology. This could accelerate the process of developing plant-based drug candidates.
 
 ## References
