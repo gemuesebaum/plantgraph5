@@ -21,6 +21,7 @@ To provide this, PlantGraph5:
 - Serializes data as RDF triples with RDFLib, with consistent URI namespacing
 - Loads triples into Neo4j via `rdflib-neo4j`, enforcing `Resource.uri` uniqueness
 - Deploys all services via a Podman Compose stack for reproducibility
+
 ---
 
 ## Project Structure
@@ -54,7 +55,7 @@ flowchart TD
 
 | Service | Image | Port(s) | Credentials |
 |---|---|---|---|
-| MySQL | `mysql:8.4.0` | `3306` | `MYSQL_USER=biokb_user` / `MYSQL_PASSWORD=biokb_passwd` |
+| MySQL | `mysql:8.4.0` | `3306` | `MYSQL_USER=pg5_user` / `MYSQL_PASSWORD=pg5_password` |
 | phpMyAdmin | `phpmyadmin:5.2.1` | `8081` | — |
 | Neo4j | `neo4j:5.26.14` | `7474` (Browser), `7687` (Bolt) | `NEO4J_AUTH=neo4j/neo4j_password` |
 
@@ -216,5 +217,7 @@ Dependencies are managed via `pyproject.toml`. See the file for the full list of
   
 ---
 ## License
+
+This project is licensed under the MIT License
 
 

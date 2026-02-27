@@ -38,7 +38,6 @@ PATH_BIOKB_CHEBI: Path = PATH_BIOKB / "chebi"
 
 PATH_PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
 PATH_DATA_FOLDER: Path = PATH_PROJECT_ROOT / "data"
-PATH_GO_DB: Path = PATH_DB_FOLDER / "go_terms.db"
 
 PATH_DOCKER_COMPOSE: Path = PATH_PROJECT_ROOT / "docker-compose.yml"
 
@@ -49,6 +48,9 @@ PATH_COCONUT_CSV_ZIP: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.zip"
 PATH_COCONUT_CSV_FILE: Path =  PATH_DATA_FOLDER / "coconut_csv-01-2026.csv"
 
 PATH_DB_FOLDER = PATH_PROJECT_ROOT / "dbs"
+
+PATH_GO_DB: Path = PATH_DB_FOLDER / "go_terms.db"
+
 PATH_ETHNOBOT_V1_DB: Path = PATH_DB_FOLDER / "ethnobot_v1.db"
 SQLITE_ETHNOBOT_V1_CONN_STR = "sqlite:///" + str(PATH_ETHNOBOT_V1_DB)
 
