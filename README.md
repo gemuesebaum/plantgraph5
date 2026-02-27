@@ -188,6 +188,17 @@ Or for the Podman Compose stack:
 export CONNECTION_STR="mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
 ```
 
+### Running Tests
+
+By default, the API uses a local SQLite database for queries. However, if a `.env` file
+exists with a `CONNECTION_STR` set to a MySQL connection string, the API will use that
+instead. If your tests are failing, check the following:
+
+- If you have a `.env` with a MySQL `CONNECTION_STR`, make sure your MySQL instance is running
+- Make sure your ethnobotanical data has been imported into MySQL before running tests
+- To use the default SQLite database, either remove the `CONNECTION_STR` from `.env` or
+  delete the `.env` file entirely
+
 ## Dependencies
 Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
 
