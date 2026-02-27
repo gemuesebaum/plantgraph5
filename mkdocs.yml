@@ -63,7 +63,7 @@ nav:
     - Create Turtle Files for Ethnobot Version1: notebooks/ethnobot_v1_ttls.ipynb
     - Create Turtle Files for GO Terms: notebooks/go_terms_ttls.ipynb
     - Import Turtle Files into Neo4j: notebooks/import_ttls_neo4j.ipynb
-    - Import Turtle Files into Neo4j from n URL: notebooks/import_ttls_url_neo4j.ipynb
+    - Import Turtle Files into Neo4j from a URL: notebooks/import_ttls_url_neo4j.ipynb
     - Cypher Queries on Neo4j: notebooks/cypher_queries.ipynb
     - Importer & Manager Demo: notebooks/importer_manager_demo.ipynb
     - PlantGraph5-Plant to Drug Workflow: notebooks/cypher_queries_plant_to_drug.ipynb
