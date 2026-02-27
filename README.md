@@ -188,6 +188,16 @@ Or for the Podman Compose stack:
 export CONNECTION_STR="mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
 ```
 
+### Running Tests
+
+- Tests are implemented to verify that each BioKB library works correctly and can be run independently without a running Podman instance or any external services.
+
+- By default, the API uses a local SQLite database for queries. However, if a `.env` file exists with a `CONNECTION_STR` set to a MySQL connection string, the API will use that instead. If your tests are failing, check the following:
+  - If you have a `.env` with a MySQL `CONNECTION_STR`, make sure your MySQL instance is running
+  - Make sure your ethnobotanical data has been imported into MySQL before running tests
+  - To use the default SQLite database, either remove the `CONNECTION_STR` from `.env` or
+  delete the `.env` file entirely
+
 ## Dependencies
 Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
 
@@ -197,14 +207,13 @@ Dependencies are managed via `pyproject.toml`. See the file for the full list of
 | Source | Type | URL |
 |---|---|---|
 | COCONUT | Plant metabolites | https://coconut.naturalproducts.net |
+| ChEBI | Chemical entities & ontology | https://www.ebi.ac.uk/chebi |
+| BRENDA | Enzyme & reaction data | https://www.brenda-enzymes.org |
 | NCBI Taxonomy | Taxonomic identifiers | https://ftp.ncbi.nlm.nih.gov/pub/taxonomy |
-| Gene Ontology (GO) | Biological processes | https://geneontology.org |
+| Gene Ontology (GO) | Biological process annotations | https://geneontology.org |
+| IPNI | Plant name identifiers | https://www.ipni.org |
+| WCVP | Accepted plant names & distribution | https://wcvp.science.kew.org |
 | Ethnobotanical DB | Traditional medicinal use records | (OwnCloud DAV share) |
-| PubChem | Chemical structures & bioactivities | https://pubchem.ncbi.nlm.nih.gov |
-| DrugBank | Drug targets & mechanisms | https://go.drugbank.com |
-| ChEMBL | Bioactive molecules | https://www.ebi.ac.uk/chembl |
-| DisGeNET | Disease-gene associations | https://www.disgenet.org |
-| KEGG | Metabolic pathways | https://www.genome.jp/kegg |
 
 ---
 

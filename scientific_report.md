@@ -86,7 +86,7 @@ During import, the loader optionally clears a label scope prior to loading to al
 
 ### 3.1 Knowledge Graph Construction and Database Integration
 
-The PlantGraph5 pipeline successfully integrated heterogeneous biomedical and ethnobotanical data from seven curated databases into a unified Neo4j knowledge graph. The resulting graph contains over 2.5 million nodes and 9 million relationships, spanning taxonomic, chemical, enzymatic, ethnobotanical, and functional annotation data. Key node types include 270,000 taxonomic entities from the NCBI TaxTree, 135,000 compounds from COCONUT, 200,000 compounds from ChEBI, 240,000 compounds from BRENDA, 434,000 plant records from WCVP, and 1,196 traditional usage records from EthnobotV1. The graph's relational backbone is provided by over 1.7 million SAME_AS relationships that bridge entities across databases, enabling cross-database traversal as demonstrated throughout this workflow.
+The PlantGraph5 pipeline successfully integrated heterogeneous biomedical and ethnobotanical data from seven curated databases into a unified Neo4j knowledge graph. The resulting graph contains over 9.5 million nodes and 22 million relationships, spanning taxonomic, chemical, enzymatic, ethnobotanical, and functional annotation data. Key node types include 270,000 taxonomic entities from the NCBI TaxTree, 135,000 compounds from COCONUT, 200,000 compounds from ChEBI, 240,000 compounds from BRENDA, 434,000 plant records from WCVP, and 1,196 traditional usage records from EthnobotV1. The graph's relational backbone is provided by over 1.7 million SAME_AS relationships that bridge entities across databases, enabling cross-database traversal as demonstrated throughout this workflow.
 
 The modular ETL architecture, separating relational staging in MySQL, RDF/Turtle serialization, and Neo4j loading, ensures reproducibility and supports incremental extension with additional data sources. The Resource.uri uniqueness constraint enforces graph integrity across repeated imports, making the system suitable for ongoing development and expansion.
 
@@ -98,37 +98,77 @@ To demonstrate the capabilities of the PlantGraph5 framework, the plant-to-drug 
 All 20 species were successfully retrieved as Taxon nodes from the NCBI TaxTree database, confirming complete taxonomic coverage for this plant set. This result demonstrates the graph's ability to serve as a reliable starting point for plant-based queries, regardless of the source nomenclature used.
 
 #### 3.2.1 Ethnobotanical Evidence for Wound Healing
-All 20 plants returned at least one traditional usage record flagged with “has_keyword_wound = true” from EthnobotV1, confirming their relevance to wound healing within the graph. Usage records were categorised primarily under "injury, poisoning or certain other consequences of external causes" and "neoplasms", reflecting the ICD-based classification system used in EthnobotV1. Descriptions ranged from direct wound references such as "wounds", "wounds healing", and "wounds with pus" to skin-adjacent conditions including inflammation, scabies, and insect bites. Several records contained Greek-language descriptions, including επούλωση πληγών (wound healing) and τσιμπήματα (insect bites), reflecting the regional Mediterranean origin of the underlying ethnobotanical data.
 
-This result demonstrates that the graph can successfully bridge taxonomic plant identifiers with ethnobotanical usage evidence, a critical first step in the plant-to-drug workflow. However, EthnobotV1 stores a single aggregated usage record per species, which limits the depth of ethnobotanical analysis. Future iterations would benefit from the integration of EthnobotV2, which provides article and table level resolution, enabling richer and more specific ethnobotanical queries.
+All 20 plants returned at least one traditional usage record flagged with “`has_keyword_wound = true`” from EthnobotV1, confirming their relevance to wound healing within the graph. Usage records were categorised primarily under "injury, poisoning or certain other consequences of external causes" and "neoplasms", reflecting the ICD-based classification system used in EthnobotV1. Descriptions ranged from direct wound references such as "wounds", "wounds healing", and "wounds with pus" to skin-adjacent conditions including inflammation, scabies, and insect bites. Several records contained Greek-language descriptions, including επούλωση πληγών (wound healing) and τσιμπήματα (insect bites), reflecting the regional Mediterranean origin of the underlying ethnobotanical data.
+
+This result demonstrates that the graph can successfully link taxonomic plant identifiers with ethnobotanical usage evidence, which is a critical first step in the plant-to-drug workflow. However, EthnobotV1 stores a single aggregated usage record per species, which limits the depth of ethnobotanical analysis. Future iterations would benefit from the integration of EthnobotV2, which provides article and table level resolution, enabling richer and more specific ethnobotanical queries.
 
 #### 3.2.2 Secondary Metabolite Profiles
 
-A total of 326 unique secondary metabolites were retrieved across 18 of the 20 plants from the COCONUT database, with *Ficus carica* and *Malva neglecta* returning no compounds due to absent COCONUT coverage. This demonstrates the library's ability to automatically identify and flag gaps in database coverage, a key advantage of the integrated knowledge graph approach over single-database queries. *Matricaria chamomilla* exhibited the richest metabolite profile (47 compounds), followed by *Hypericum perforatum*(38), *Achillea millefolium* (33), and *Olea europaea* (28), consistent with their well-documented phytochemical diversity in the literature.
+A total of 5498 unique secondary metabolites were retrieved across 18 of the 20 plants from the COCONUT database, with *Malva neglecta* returning no compounds due to absent COCONUT coverage (figure 1). This demonstrates the library's ability to automatically identify and flag gaps in database coverage, a key advantage of the integrated knowledge graph approach over single-database queries. *Vitis vinifera* exhibited the richest metabolite profile (958 compounds), followed by *Allium sativum*(472), *Achillea millefolium* (452), and *Hypericum perforatum* (438), consistent with their well-documented phytochemical diversity in the literature.
 
-(fig)
 
-The QED drug-likeness and NP-likeness analyses illustrate the framework's capacity to prioritise compounds for downstream pharmacological investigation. By highlighting physicochemical properties such as molecular weight, logP, topological polar surface area, and Lipinski rule of five compliance directly from the graph, PlantGraph5 enables initial computational evaluation of metabolite libraries without the need for external chemoinformatic tools.
+**Figure 1. Number of COCONUT secondary metabolites retrieved per plant species via
+SAME_AS traversal from NCBI TaxTree Taxon nodes.**
+![Figure 1 — COCONUT Compounds per Plant](docs/imgs/fig1.png)
+
+---
+
+The QED drug-likeness and NP-likeness analyses (figure 2) illustrate the framework's capacity to prioritise compounds for downstream pharmacological investigation. By highlighting physicochemical properties such as molecular weight, logP, topological polar surface area, and Lipinski rule of five compliance directly from the graph, PlantGraph5 enables initial computational evaluation of metabolite libraries without the need for external chemoinformatic tools.
+
+
+**Figure 2. QED drug-likeness score vs. NP-likeness score for COCONUT compounds per plant
+species. Each point represents one compound. Higher QED values indicate more drug-like
+physicochemical properties; higher NP-likeness reflects structural characteristics typical
+of natural products.**
+
+![Figure 2 — QED vs NP-Likeness](docs/imgs/fig2.png)
+
+---
 
 #### 3.2.3 Enzyme Target Identification
 
-With the integration of  ChEBI, we identified  936 plant-compound-enzyme associations across 15 of the 18 plants with compound data. This links COCONUT metabolites to BRENDA enzyme classes through shared ChEBI identifiers. This cross-database linkage, spanning three databases through SAME_AS relationships, demonstrates the core value of the knowledge graph architecture: it allows us to resolve relationships that would otherwise require multiple separate database queries and manual identifier mappings in a single graph traversal.
+With the integration of  ChEBI, we identified  29777 plant-compound-enzyme associations across 15 of the 18 plants with compound data (figure 3). This links COCONUT metabolites to BRENDA enzyme classes through shared ChEBI identifiers. This cross-database linkage, spanning three databases through SAME_AS relationships, demonstrates the core value of the knowledge graph architecture: it allows us to resolve relationships that would otherwise require multiple separate database queries and manual identifier mappings in a single graph traversal.
 
-*Allium cepa* (127 enzyme targets) and *Allium sativum* (101 enzyme targets) demonstrated the largest enzymatic interaction profiles. *Matricaria chamomilla* (68) and *Hypericum perforatum* (48) also showed substantial enzyme coverage, reflecting their rich and well-characterised secondary metabolite profiles. Both inhibitory and activating compound interactions were captured, reflecting the different types of pharmacological effects of plant metabolites relevant to wound healing modulation.
+*Allium sativum* (1088 enzyme targets) and *Allium cepa* (992 enzyme targets) demonstrated the largest enzymatic interaction profiles. *Vitis vinifera* (923) and *Matricaria chamomilla* (791) also showed substantial enzyme coverage, reflecting their rich and well-characterised secondary metabolite profiles. 
 
-(fig)
 
-These results show that PlantGraph5 can systematically map plant metabolites to enzyme targets at scale. This process would otherwise require manual curation across COCONUT, ChEBI, and BRENDA independently.
+**Figure 3. Number of unique BRENDA enzyme targets per plant species, identified via
+ChEBI-mediated compound bridging.**
 
+![Figure 3 — Enzyme Targets per Plant](docs/imgs/fig3.png)
+
+---
+
+Both inhibitory and activating compound interactions were captured (Figure 4), reflecting the different types of pharmacological effects of plant metabolites relevant to wound healing modulation.
+
+
+**Figure 4. Inhibitor vs. activating compound interactions per plant species, showing the
+split between enzyme inhibition (`HAS_INHIBITOR`) and enzyme activation
+(`HAS_ACTIVATING_COMPOUND`) relationships retrieved from BRENDA.**
+
+![Figure 4 — Inhibitor vs Activator Split](docs/imgs/fig4.png)
+
+---
 #### 3.2.4 Functional Annotation via GO Terms
 
-GO term annotation via ChEBI `HAS_XREF` relationships yielded 181 unique GO term links across the 18 plants, providing functional biological context for the identified metabolites. *Allium sativum* (64 GO terms) and *Allium cepa*(52) were the most functionally annotated species, while six plants returned no GO annotations due to limited ChEBI cross-reference coverage for their compounds. This again illustrates the framework's ability to clearly identify database coverage limitations, which is important for future data integration efforts.
+GO term annotation via ChEBI `HAS_XREF` relationships yielded 5548 unique GO term links across the 18 plants, providing functional biological context for the identified metabolites. *Allium sativum* (1027 GO terms) and *Allium cepa*(739) were the most functionally annotated species, while six plants returned no GO annotations due to limited ChEBI cross-reference coverage for their compounds. This again illustrates the framework's ability to clearly identify database coverage limitations, which is important for future data integration efforts.
 
 The GO term layer represents the functional annotation step of the plant-to-drug workflow, linking plant metabolites not just to enzyme targets but to the broader biological processes they participate in. While a full GO enrichment analysis is beyond the scope of this demonstration, the framework is designed to support such analyses as the graph is extended with additional annotation data.
 
 #### 3.2.5 Framework Evaluation and Limitations
 
 The demonstration conducted on this plant set validates the functionality of the PlantGraph5 plant-to-drug workflow. This process spans taxonomic plant lookup through ethnobotanical filtering, compound retrieval, enzyme target identification, and functional annotation. The framework successfully traversed five database layers in a single analytical pipeline, producing results that would otherwise require substantial manual bioinformatic effort.
+
+
+**Figure 5. Summary heatmap of all plant-to-drug workflow metrics across the 20 plant
+species. Values are normalised per column to allow cross-metric comparison. Raw values
+are annotated inside each cell.**
+
+![Figure 5 — Summary Heatmap](docs/imgs/fig5.png)
+
+---
+
 
 Several limitations should be acknowledged. First, COCONUT coverage is incomplete for some Mediterranean species; for instance, both Ficus carica and Malva neglecta returned no compounds. Additionally, the `SAME_AS` bridging approach depends on shared chemical identifiers, meaning compounds without ChEBI cross-references are excluded from enzyme and GO term analyses. Finally, all findings are computational predictions and require experimental validation through in vitro and in vivo pharmacological studies.
 We recommend that future extensions of the framework incorporate ChEMBL and DrugBank to expand the enzyme and drug target space. Additionally, integrating EthnobotV2 would enhance the ethnobotanical evidence available. It may also be beneficial to apply GO term enrichment analysis focused on gene sets related to the wound healing pathway. Furthermore, implementing a complementary disease-to-drug workflow would provide a bidirectional computational approach to Mediterranean plant drug discovery related to wound healing.
