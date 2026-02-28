@@ -119,7 +119,7 @@ Default credentials are pre-configured for this course project. Adjust `.env` on
 **4. Start the Podman Compose stack**
 
 ```bash
-podman-compose up -d
+podman-compose up --build -d
 ```
 
 This launches MySQL, phpMyAdmin, and Neo4j with persistent volumes. Wait a few seconds for services to initialize before running the pipeline.
@@ -127,13 +127,22 @@ This launches MySQL, phpMyAdmin, and Neo4j with persistent volumes. Wait a few s
 To stop:
 
 ```bash
-podman-compose down
+podman-compose stop
 ```
 
 To restart:
 
 ```bash
 podman-compose start
+```
+
+---
+
+
+If you run into any issues running the notebooks, ensure a clean set up (remove all containers and volumes) and run the following command:
+
+```bash
+podman-compose --env-file .env_template up -d
 ```
 
 ---
