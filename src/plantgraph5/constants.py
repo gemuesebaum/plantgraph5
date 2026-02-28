@@ -92,6 +92,28 @@ WOUND_RELATED_KEYWORDS_FOR_REGEX: list[str] = [
             "cell proliferation"
         ]
 
+URL_ID_WCVP = "jyJt3BstE7ENcei"
+URL_ID_TAXTREE = "5bBA4KWTDYpGw75"
+URL_ID_COCONUT = "j2WYLGGTXttykK6"
+URL_ID_CMAUP = "YKiHHbxc2GB2yjZ"
+URL_ID_BRENDA = "HRsreXAGYGxXtCp"
+URL_ID_CHEBI = "fY54gmoxE4G58cr"
+
+
+LABEL_WCVP = "DbWCVP"
+LABEL_TAXTREE = "DbNCBITaxTree"
+LABEL_COCONUT = "DbCoconut"
+LABEL_CMAUP = "DbCmaup"
+LABEL_BRENDA = "DbBRENDA"
+LABEL_CHEBI = "DbChEBI"
+
+
+GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
+
+LABEL_TRADITIONAL_USAGE = "TraditionalUsage"
+LABEL_IMPORTANCE_STATISTIC = "ImportanceStatistic"
+LABEL_GO_TERM = "GoTerm"
+
 # I thought we could make a section or maybe a dedicated .py file 
 # for setting up the whole project. So that all essential folders like
 # data/, db/, etc. are created 

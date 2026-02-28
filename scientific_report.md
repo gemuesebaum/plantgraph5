@@ -175,7 +175,7 @@ We recommend that future extensions of the framework incorporate ChEMBL and Drug
 
 ---
 
-## Conclusion
+## 4. Conclusion
 
 This study presented PlantGraph5, a graph-based ETL framework that integrates seven biomedical and ethnobotanical databases into a unified Neo4j knowledge graph for the computational identification of Mediterranean plant metabolites as potential wound healing drug candidates. The plant-to-drug workflow, demonstrated on 20 ethnobotanically documented species, successfully traversed five database layers, including taxonomic identification, compound retrieval, enzyme target mapping, and functional GO term annotation, all in a single analytical pipeline.
 
@@ -183,7 +183,7 @@ The main contribution of this work is not just the findings related to this spec
 
 ---
 
-## 5. References
+## References
 - Ay, S. T., Oumlzalp, A., & Ay, L. (2023). Edible Medicinal Plants of Mediterranean Region and Consumer Behavior. Traditional Medicine, 4(3), 1–23.
 Boleti, A. P. de A., Jacobowski, A. C., Frihling, B. E. F., Cruz, M. V., Santos, K. F. D. P., Migliolo, L., Andrade, L. R. M. de, & Macedo, M. L. R. (2025). Wound Healing: Molecular Mechanisms, Antimicrobial Peptides, and Emerging Technologies in Regenerative Medicine. Pharmaceuticals, 18(10). https://doi.org/10.3390/ph18101525
 

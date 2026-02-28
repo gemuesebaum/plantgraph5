@@ -40,6 +40,7 @@ class TurtleCreatorGO:
         self.go_url: str = go_url
         self.path_go_file: Path = Path(path_go_file)
         self.export_to_folder = Path(export_to_folder)
+        self.export_to_folder.mkdir(parents=True, exist_ok=True)
         self._go = None
         
         self.verbose = verbose
@@ -154,7 +155,7 @@ class TurtleCreatorGO:
             return
         
         visited: set = set()
-        GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
+        GO_ROOTS: set[str] = c.GO_ROOTS
     
         self._print("Creating turtle file for GoTerm nodes...")
         for go_term in go_terms:
@@ -201,7 +202,7 @@ class TurtleCreatorGO:
         
         graph: Graph = self._get_empty_graph_with_namespaces()
         visited: set = set()
-        GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
+        GO_ROOTS: set[str] = c.GO_ROOTS
 
         self._print("Creating turtle file for provided GO terms...")
         for go_term in go_terms:
@@ -234,7 +235,7 @@ class TurtleCreatorGO:
         """
         graph: Graph = self._get_empty_graph_with_namespaces()
         visited: set = set()
-        GO_ROOTS: set[str] = {"GO:0008150", "GO:0003674", "GO:0005575"}
+        GO_ROOTS: set[str] = c.GO_ROOTS
 
         all_go_ids: list = list(self.go)
         
@@ -300,7 +301,7 @@ class TurtleCreatorGO:
             triple=(
                 go_term_node,
                 RDF.type,
-                namespaces.go_node["GoTerm"]
+                namespaces.go_node[c.LABEL_GO_TERM]
             )
         )
         
