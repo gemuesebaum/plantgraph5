@@ -45,7 +45,7 @@ This command starts **MySQL**, **phpMyAdmin**, and **Neo4j** with persistent vol
 To stop:
 
 ```bash
-podman-compose down
+podman-compose stop
 ```
 
 To restart:
@@ -53,6 +53,13 @@ To restart:
 ```bash
 podman-compose start
 ```
+
+If you run into any issues running the notebooks, ensure a clean set up (remove all containers and volumes) and run the following command:
+
+```bash
+podman-compose --env-file .env_template up -d
+```
+
 
 > Note: Volume paths, environment variables, and other configuration details are defined in the **docker-compose.yml** file. For customizing persistent storage, database names, users, or passwords, please refer to that file.
 
