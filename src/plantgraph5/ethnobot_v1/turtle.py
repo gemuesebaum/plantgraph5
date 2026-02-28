@@ -48,6 +48,7 @@ class TurtleCreatorEthnobot:
         self.verbose = verbose
         self.engine: Engine = engine
         self.export_to_folder = Path(export_to_folder)
+        self.export_to_folder.mkdir(parents=True, exist_ok=True)
         self.path_data_folder = Path(path_data_folder)
         self.ncbi_taxonomy_url: str = ncbi_taxonomy_url
         self.key_words_regex: Iterable[str] = key_words_regex
@@ -128,7 +129,7 @@ class TurtleCreatorEthnobot:
                 triple=(
                     traditional_usage_node,
                     RDF.type,
-                    namespaces.ethnobot_node["TraditionalUsage"]
+                    namespaces.ethnobot_node[c.LABEL_TRADITIONAL_USAGE]
                 )
             )
             graph.add(
@@ -234,7 +235,7 @@ class TurtleCreatorEthnobot:
                 triple=(
                     importance_statistic_node,
                     RDF.type,
-                    namespaces.ethnobot_node["ImportanceStatistic"]
+                    namespaces.ethnobot_node[c.LABEL_IMPORTANCE_STATISTIC]
                 )
             )
             
