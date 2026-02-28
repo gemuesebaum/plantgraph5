@@ -8,7 +8,7 @@
 PlantGraph5 allows you to:
 
 1. Import and stage ethnobotanical and biomedical datasets into a relational MySQL database
-2. Filter plant records for wound-healing relevance using keyword matching and semantic similarity (not sure if this is accurate)
+2. Filter plant records for wound-healing relevance using keyword matching and semantic similarity 
 3. Export harmonized entities and relations as RDF/Turtle files
 4. Load Turtle triples into a Neo4j knowledge graph for Cypher-based analysis
 5. Explore the graph via Neo4j Browser and phpMyAdmin
