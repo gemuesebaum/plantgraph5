@@ -65,4 +65,4 @@ nav:
     - Import Turtle Files into Neo4j: notebooks/import_ttls_neo4j.ipynb
     - Cypher Queries on Neo4j: notebooks/cypher_queries.ipynb
     - Importer & Manager Demo: notebooks/importer_manager_demo.ipynb
-    - PlantGraph5-Plant to Drug Workflow: notebooks/cypher_queries_plant_to_drug.ipynb
+    - PlantGraph5-Plant to Drug Workflow: notebooks/demo.ipynb
