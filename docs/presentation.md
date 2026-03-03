@@ -63,19 +63,19 @@ Rough division of tasks:
   - Import of necessary data sources & files
 - Including Demo notebook to show functionality
 
-Commits: 26
+Commits: 26 + 2 on the initial repository
 
 ---
 
 ## Contributions
 ##### Paul Korte - Data Engineer (Knowledge Graphs)
 
--  Turtle files & SQLAlchemy Model Creation
--  Handling of unstructured data (Ethnobot V1)
-- Including Demo notebook to show functionality
+- Extension of the knowledge graph
+- Data from Ethnobot-v1 database -> traditional usage + importance
+- Data from Gene Ontology -> functional annotations for compounds
+- Turtle file creation and import to Neo4j
 
-
-Commits: 24
+Commits: 30 + 13 on the initial repository
 
 ---
 
@@ -108,7 +108,7 @@ Commits: 35
 - Writing Tests -> Validation of Code
 - Supervision & Communication of structure & errors
 
-Commits: 65
+Commits: 65 + 6 on the initial repository
 
 ---
 
