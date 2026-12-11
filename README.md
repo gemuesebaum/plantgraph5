@@ -1,169 +1,156 @@
 ![plantgraph5](docs/imgs/logo_readme.png)
----
-# Plant Graph 5
-- This is a python library presenting a computational framework for identifying Mediterranean plant metabolites as potential drug candidates for wound healing. It integrates ethnobotanical, metabolomic, taxonomic, and biomedical data from multiple curated sources into a unified Neo4j knowledge graph, linking plants, their secondary metabolites, human protein targets, and wound healing pathways.
----
-## Features
 
-PlantGraph5 allows you to:
+# PlantGraph5
 
-1. Import and stage ethnobotanical and biomedical datasets into a relational MySQL database
-2. Filter plant records for wound-healing relevance using keyword matching and semantic similarity 
-3. Export harmonized entities and relations as RDF/Turtle files
-4. Load Turtle triples into a Neo4j knowledge graph for Cypher-based analysis
-5. Explore the graph via Neo4j Browser and phpMyAdmin
-6. Optional FastAPI service for querying Gene Ontology terms and ethnobotanical data, with a configurable database backend.
+**A knowledge-graph pipeline that links Mediterranean medicinal plants to their compounds, enzyme targets and biological processes, as groundwork for studying wound healing.**
 
-To provide this, PlantGraph5:
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![Neo4j](https://img.shields.io/badge/Neo4j-5.26-018bff)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479a1)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.129-009688)
+![RDF](https://img.shields.io/badge/RDF-Turtle-orange)
 
-- Implements a three-stage ETL pipeline (Extract → Transform → Load)
-- Uses SQLAlchemy ORM for structured relational access
-- Serializes data as RDF triples with RDFLib, with consistent URI namespacing
-- Loads triples into Neo4j via `rdflib-neo4j`, enforcing `Resource.uri` uniqueness
-- Deploys all services via a Podman Compose stack for reproducibility
+> A team project from the **Programming Lab 2** course (b-it / University of Bonn, winter term 2025/26).
+> It is a data-integration pipeline. It does not identify drug candidates: it builds the data infrastructure that such an analysis would start from.
+> The code is unchanged from what was handed in.
 
 ---
 
-## Project Structure
-```mermaid
-flowchart TD
-  SRC["OwnCloud DAV share + public resources (NCBI/GO/...)"]
-  subgraph S["Podman Compose stack"]
-    MYSQL["MySQL (biokb)\nmysql:8.4.0 · port 3306"]
-    PMA["phpMyAdmin\nport 8081"]
-    NEO["Neo4j\nports 7474 (Browser) · 7687 (Bolt)"]
-  end
-  BIOKB["BioKB import + TTL export\nnotebook-driven · outputs: ttls.zip"]
-  LOADER["Neo4j Turtle loader\nrdflib-neo4j · constraint: Resource.uri unique"]
-  OUT["PlantGraph5 knowledge graph\nCypher queries · Neo4j Browser"]
-  SRC --> BIOKB
-  BIOKB --> MYSQL
-  MYSQL --> BIOKB
-  BIOKB --> LOADER
-  LOADER --> NEO
-  NEO --> OUT
-  MYSQL --> PMA
-```
-  
+## Motivation
 
-- Input data, including ethnobotanical records, NCBI taxonomy dumps, Gene Ontology files, and metabolomic datasets (e.g. COCONUT), is retrieved from an OwnCloud WebDAV share and public endpoints, then staged into MySQL. 
-- Ethnobotanical entries are filtered for wound-healing relevance, mapped to NCBI taxonomy IDs, and serialized as RDF/Turtle (`ttls.zip`). These are then loaded into Neo4j via `rdflib-neo4j`, producing the knowledge graph.  
-- The resulting **PlantGraph5** knowledge graph links Mediterranean plants, their secondary metabolites, human protein targets, and wound healing pathways, and is queryable via Cypher through the Neo4j Browser.
----
+Chronic, non-healing wounds affect an estimated 2% of the world's population. For centuries, people around the Mediterranean have treated wounds with local medicinal plants. Ethnobotanical studies record *which* plants they used, but very few of those plants have been chemically characterised.
 
-### Services (Podman Compose Stack)
+The goal of this project was to connect that traditional knowledge with biochemical databases, so that a question like *"which known compounds of this plant interact with which enzymes and biological processes?"* can be asked in one place.
 
-| Service | Image | Port(s) | Credentials |
-|---|---|---|---|
-| MySQL | `mysql:8.4.0` | `3306` | `MYSQL_USER=pg5_user` / `MYSQL_PASSWORD=pg5_password` |
-| phpMyAdmin | `phpmyadmin:5.2.1` | `8081` | — |
-| Neo4j | `neo4j:5.26.14` | `7474` (Browser), `7687` (Bolt) | `NEO4J_AUTH=neo4j/neo4j_password` |
+To do this, PlantGraph5 merges seven databases (ethnobotanical, taxonomic, chemical, enzyme and Gene Ontology data) into a single **Neo4j knowledge graph**.
 
 ---
 
-## Requirements
+## What the graph contains
 
-- Python ≥ 3.12
-- Podman (or Docker) with Compose
+These numbers describe the graph and a test run on 20 plants. They are database lookups, not evidence of any wound-healing effect.
 
-Key libraries:
-
-| Package | Purpose |
+| | |
 |---|---|
-| `sqlalchemy` | ORM for relational access and ETL extraction |
-| `pandas` | Data manipulation |
-| `rdflib` | RDF/Turtle serialization |
-| `rdflib-neo4j` ≥ 1.1 | Neo4j RDF store backend |
-| `neo4j` | Neo4j Python driver (Bolt) |
-| `spacy` | Semantic filtering of ethnobotanical records |
-| `tqdm` | Progress reporting during import |
+| Knowledge graph size | **~9.5 M nodes, ~22 M relationships** |
+| Cross-database links (`SAME_AS`) | **> 1.7 M** |
+| Test set: 20 Mediterranean plants most often cited for wound care in the literature | **20 / 20** found in the graph, each with a wound-related usage record |
+| Unique secondary metabolites retrieved | **5,498** (18 of 20 plants) |
+| Plant → compound → enzyme associations | **29,777** (15 plants) |
+| Unique GO-term links (functional annotation) | **5,548** |
 
-Domain-specific BioKB packages (`biokb-chebi`, `biokb-coconut`, `biokb-ipni`, `biokb-wcvp`, `biokb-taxtree`) are pulled directly from Git repositories as `uv` sources for consistent versioning.
+Coverage varies a lot between plants and between source databases: COCONUT, for example, has no compounds for *Malva neglecta*.
+
+The methods, figures and discussion are in the **[project report](scientific_report.md)**.
 
 ---
-## Installation
 
-**1. Clone the repository**
+## What was given vs. what we built
+
+The course provided a starting point. The rest of the pipeline is our team's work.
+
+**Provided by the course**
+
+- The [`biokb`](https://github.com/biokb) libraries, which download ChEBI, COCONUT, IPNI, WCVP, NCBI Taxonomy and BRENDA into relational databases and export them as RDF/Turtle
+- Pre-built Turtle archives for those databases, plus the ethnobotanical databases (EthnobotV1 and V2) as SQLite downloads
+- A basic Turtle → Neo4j loader
+
+**Added by our team**
+
+| Area | What we built |
+|---|---|
+| **Ethnobotany → graph** | SQLAlchemy models for the EthnobotV1 and V2 databases. A filter that keeps only wound-relevant usage records, in two layers: regex keyword matching, then optional **spaCy embedding similarity**. Plant names mapped to NCBI Taxonomy IDs. Export of `TraditionalUsage` and `ImportanceStatistic` nodes as Turtle. |
+| **Gene Ontology layer** | Parses the GO ontology (`pronto`). Attaches GO terms to the ChEBI cross-reference nodes already in the graph, plus every ancestor term (`HAS_GO_TERM`, `HAS_PARENT`). A compound can then be linked to broad processes such as inflammation or tissue repair. |
+| **Data staging** | `DBManager` / `DBImporter`: download every source and stage it into a **MySQL** database running in a container |
+| **Graph loading** | Extended Neo4j importer: batched loading of Turtle archives, a uniqueness constraint on `Resource.uri`, and clean re-imports |
+| **REST API** | A **FastAPI** service with 32 endpoints to download, import and query each database (ChEBI, COCONUT, IPNI, TaxTree, WCVP, EthnobotV1/V2), protected by HTTP Basic auth |
+| **Infrastructure** | A Podman/Docker Compose stack (MySQL, phpMyAdmin, Neo4j) configured through a `.env` file |
+| **Analysis** | Example Cypher queries that follow plant → compound → enzyme / GO term, and the figures in the project report |
+| **Quality & docs** | `pytest` tests (API and Turtle generation), 8 demo notebooks, an MkDocs site, the scientific report and a presentation |
+
+---
+
+## How it works
+
+1. **Extract**: download the sources and stage them into MySQL with SQLAlchemy.
+2. **Transform**: filter for wound relevance, harmonise identifiers (NCBI tax IDs, ChEBI IDs) and serialise everything as RDF triples with consistent URI namespaces.
+3. **Load**: batch-import the Turtle files into Neo4j, with a uniqueness constraint on `Resource.uri` so that sources merge on shared identifiers.
+
+**Tech stack:** Python 3.12 · SQLAlchemy · pandas · RDFLib · rdflib-neo4j · Neo4j · MySQL · spaCy · pronto · FastAPI · pytest · Podman Compose · uv · MkDocs
+
+---
+
+## Repository layout
+
+```
+src/plantgraph5/
+├── db/                  # DBManager + DBImporter: download & stage sources into MySQL
+├── ethnobot_v1/         # ORM models + wound-filtering + Turtle export for EthnobotV1
+├── ethnobot_v2/         # ORM models for EthnobotV2 (article/table-level records)
+├── go_terms/            # Gene Ontology → Turtle, attached to ChEBI xrefs
+├── api/                 # FastAPI service
+├── import_existing_ttl.py  # Neo4j Turtle importer
+├── namespaces.py        # shared RDF namespaces
+└── constants.py         # URLs, paths, connection strings
+docs/notebooks/          # executable walkthroughs of every pipeline step
+tests/                   # pytest suite
+scientific_report.md     # full write-up with results
+docker-compose.yml       # MySQL + phpMyAdmin + Neo4j
+```
+
+---
+
+## Getting started
+
+### Requirements
+
+- Python 3.12
+- Podman (or Docker) with Compose
+- [uv](https://docs.astral.sh/uv/) (recommended)
+
+### Install
 
 ```bash
-git clone https://gitlab.uni-bonn.de/bit/plab2/25/group_projects/plantgraph5.git
+git clone <this-repo-url>
 cd plantgraph5
-```
 
-**2. Install dependencies**
-
-If [uv](https://docs.astral.sh/uv/) is installed:
-
-```bash
-uv venv
-source .venv/bin/activate
+uv venv && source .venv/bin/activate
 uv sync
+# or, without uv:  python3 -m venv .venv && source .venv/bin/activate && pip install .
 ```
 
-Otherwise:
+### Start the services
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install .
+cp .env_template .env          # defaults work out of the box
+podman-compose up --build -d   # MySQL, phpMyAdmin, Neo4j
 ```
 
-**3. Set up environment variables**
+| Service | URL / port | Default login |
+|---|---|---|
+| Neo4j Browser | http://localhost:7474 (Bolt `7687`) | `neo4j` / `neo4j_password` |
+| phpMyAdmin | http://localhost:8081 | `pg5_user` / `pg5_password` |
+| MySQL | `localhost:3306` | `pg5_user` / `pg5_password` |
 
-```bash
-cp .env_template .env
-```
+> These are local development defaults for the course project and are not meant for deployment.
+> If notebooks fail, start from a clean slate (remove containers and volumes) and run `podman-compose --env-file .env_template up -d`.
 
-Default credentials are pre-configured for this course project. Adjust `.env` only if you change them.
+### Run the pipeline
 
-**4. Start the Podman Compose stack**
+The notebooks in [`docs/notebooks/`](docs/notebooks) walk through each step:
 
-```bash
-podman-compose up --build -d
-```
+| Notebook | Purpose |
+|---|---|
+| `demo.ipynb` | End-to-end demo of the plant → compound → enzyme / GO queries, with figures |
+| `importer_manager_demo.ipynb` | Download sources and stage them into MySQL |
+| `biokb_create_ttls.ipynb` | Generate Turtle files from the biokb databases |
+| `ethnobot_v1_ttls.ipynb` | Filter ethnobotanical records and export Turtle files |
+| `go_terms_ttls.ipynb` | Build the Gene Ontology layer |
+| `import_ttls_neo4j.ipynb` | Load all Turtle files into Neo4j |
+| `cypher_queries.ipynb` | Example analytical Cypher queries |
+| `biokb_query_examples.ipynb` | Query the relational biokb databases directly |
 
-This launches MySQL, phpMyAdmin, and Neo4j with persistent volumes. Wait a few seconds for services to initialize before running the pipeline.
-
-To stop:
-
-```bash
-podman-compose stop
-```
-
-To restart:
-
-```bash
-podman-compose start
-```
-
----
-
-
-If you run into any issues running the notebooks, ensure a clean set up (remove all containers and volumes) and run the following command:
-
-```bash
-podman-compose --env-file .env_template up -d
-```
-
----
-
-## Usage
-
-The pipeline is executed by running the notebooks in `notebooks/` in sequence.
-
-### Step 1: Import data and export Turtle files
-
-Open and run the import notebook. This stages data into MySQL (`biokb`) and exports `ttls.zip` containing RDF/Turtle files.
-
-### Step 2: Load Turtle files into Neo4j
-
-Open and run the loader notebook. This connects to Neo4j via Bolt (`bolt://localhost:7687`), creates the `Resource.uri` uniqueness constraint, and loads all Turtle files from `ttls.zip`.
-
-### Step 3: Explore the knowledge graph
-
-Open Neo4j Browser at http://localhost:7474 (user/password: `neo4j/neo4j_password`)
-
-Example Cypher query:
+Example query: plants with a wound-related traditional usage.
 
 ```cypher
 MATCH (p:Resource)-[:HAS_TRADITIONAL_USAGE]->(u:Resource)
@@ -171,71 +158,65 @@ RETURN p, u
 LIMIT 25
 ```
 
-Validate the import with:
+### API (optional)
 
-```cypher
-MATCH (n) RETURN labels(n), count(n) ORDER BY count(n) DESC
+```bash
+uvicorn plantgraph5.api.main:app --reload    # then open http://127.0.0.1:8000/docs
 ```
 
-phpMyAdmin is available at http://localhost:8081 for direct database inspection.
+By default the API uses a local SQLite database. Set `CONNECTION_STR` (for example in `.env`) to use MySQL instead:
 
+```bash
+export CONNECTION_STR="mysql+pymysql://pg5_user:pg5_password@localhost:3306/plantgraph5"
+```
+
+### Tests
+
+```bash
+uv run pytest
+```
+
+The tests do not need the container stack running. If a `.env` file sets a MySQL `CONNECTION_STR`, MySQL must be running and populated. Remove the variable to fall back to SQLite.
 
 ---
-### API service (optional)
 
-- PlantGraph5 includes a small FastAPI application that exposes read-only endpoints for selected datasets (e.g. GO terms and ethnobotanical records). By default, the API connects to a local SQLite database used by the BioKB libraries, but this can be overridden by setting the CONNECTION_STR environment variable to any valid SQLAlchemy connection string (e.g. MySQL). The API is optional and independent of the core ETL pipeline.
+## Limitations & outlook
 
-To use MySQL instead, set the `CONNECTION_STR` environment variable before starting the server:
+- The graph links plants to compounds, enzymes and GO terms. It does **not** rank or validate drug candidates, and no link in it is evidence of a wound-healing effect.
+- Any candidate taken from the graph would still need proper analysis and experimental validation.
+- Coverage depends on the source databases. Compounds without ChEBI cross-references drop out of the enzyme and GO analyses.
+- EthnobotV1 stores one aggregated usage record per species. Integrating EthnobotV2 into the graph would give article-level evidence.
+- Possible extensions: add ChEMBL and DrugBank to widen the drug-target space, run a GO enrichment analysis on wound-healing gene sets, and add the reverse *disease-to-drug* workflow.
 
-```bash
-export CONNECTION_STR="mysql+pymysql://user:password@host:port/database"
-```
-
-Or for the Podman Compose stack:
-
-```bash
-export CONNECTION_STR="mysql+pymysql://biokb_user:biokb_passwd@localhost:3306/biokb"
-```
-
-### Running Tests
-
-- Tests are implemented to verify that each BioKB library works correctly and can be run independently without a running Podman instance or any external services.
-
-- By default, the API uses a local SQLite database for queries. However, if a `.env` file exists with a `CONNECTION_STR` set to a MySQL connection string, the API will use that instead. If your tests are failing, check the following:
-  - If you have a `.env` with a MySQL `CONNECTION_STR`, make sure your MySQL instance is running
-  - Make sure your ethnobotanical data has been imported into MySQL before running tests
-  - To use the default SQLite database, either remove the `CONNECTION_STR` from `.env` or
-  delete the `.env` file entirely
-
-## Dependencies
-Dependencies are managed via `pyproject.toml`. See the file for the full list of required packages.
-
+---
 
 ## Data sources
 
-| Source | Type | URL |
-|---|---|---|
-| COCONUT | Plant metabolites | https://coconut.naturalproducts.net |
-| ChEBI | Chemical entities & ontology | https://www.ebi.ac.uk/chebi |
-| BRENDA | Enzyme & reaction data | https://www.brenda-enzymes.org |
-| NCBI Taxonomy | Taxonomic identifiers | https://ftp.ncbi.nlm.nih.gov/pub/taxonomy |
-| Gene Ontology (GO) | Biological process annotations | https://geneontology.org |
-| IPNI | Plant name identifiers | https://www.ipni.org |
-| WCVP | Accepted plant names & distribution | https://wcvp.science.kew.org |
-| Ethnobotanical DB | Traditional medicinal use records | (OwnCloud DAV share) |
+| Source | Content |
+|---|---|
+| [COCONUT](https://coconut.naturalproducts.net) | Natural-product compounds & their source organisms |
+| [ChEBI](https://www.ebi.ac.uk/chebi) | Chemical entities & ontology |
+| [BRENDA](https://www.brenda-enzymes.org) | Enzymes, inhibitors & activators |
+| [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | Taxonomic identifiers |
+| [Gene Ontology](https://geneontology.org) | Biological-process annotations |
+| [IPNI](https://www.ipni.org) | Plant name identifiers |
+| [WCVP](https://wcvp.science.kew.org) | Accepted plant names & distribution |
+| EthnobotV1 / V2 | Traditional medicinal-use records (provided by the course) |
 
 ---
 
-## Authors
-- Arianna Zuanazzi
-- David Buchmann
-- Maryam Mounad
-- Nuriye Solcan Teknekaya
-- Paul Korte
-  
----
+## Team
+
+All members contributed equally.
+
+| Member | Role |
+|---|---|
+| Arianna Zuanazzi | Software developer: data integration (Manager/Importer, MySQL staging) |
+| **Paul Korte** | Data engineer: knowledge graph (EthnobotV1 & Gene Ontology layers, Turtle generation, Neo4j import) |
+| Nuriye Solcan Teknekaya | Software developer: demo notebooks, testing & validation |
+| Maryam Mounad | Documentation & communications lead (scientific report, README) |
+| David Buchmann | Software developer: backend & testing (FastAPI, pytest) |
+
 ## License
 
-This project is licensed under the MIT License
-
-
+MIT
